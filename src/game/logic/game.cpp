@@ -7,15 +7,22 @@
 
 Game::Game(
 	MazeGeneration maze_generation,
+	const ScoreSettings& score_settings,
 	const set<Upgrade::Type> allowed_upgrades,
-	int tank_num
+	const vector<int>& teams,
+	int team_num
 ) :
 	maze_generation(maze_generation),
+	score_settings(score_settings),
 	allowed_upgrades(allowed_upgrades.begin(), allowed_upgrades.end()),
+	teams(teams),
+	score(team_num, 0),
 	tanks(),
+	end_timer(-1),
+	ended(false),
 	round_num(-1) {
 		
-	for(int i = 0; i < tank_num; i++){
+	for(int i = 0; i < teams.size(); i++){
 		tanks.push_back(Tank(*this, i));
 	}
 		
@@ -23,7 +30,12 @@ Game::Game(
 }
 
 void Game::new_round(){
+	end_timer = -1;
 	round_num += 1;
+	if(check_end()) {
+		ended = true;
+		return;
+	}
 
 	round = make_unique<Round>(*this, maze_generation, allowed_upgrades);
 
@@ -32,7 +44,36 @@ void Game::new_round(){
 	}
 };
 
+bool Game::is_ended(){
+	return ended;
+}
+
+bool Game::check_end(){
+	int max_score = 0, second_score = -score_settings.tie_break_threshold;
+	for(auto team_score: score){
+		if(team_score > max_score){
+			second_score = max_score;
+			max_score = team_score;
+		}
+		else if(team_score > second_score){
+			second_score = team_score;
+		}
+	}
+	if(max_score < second_score + score_settings.tie_break_threshold) return false;
+
+	switch(score_settings.criterion){
+	case WinCriterion::NEVER:
+		return false;
+	case WinCriterion::BY_ROUND:
+		return round_num >= score_settings.amount;
+	case WinCriterion::BY_SCORE:
+		return max_score >= score_settings.amount;
+	}
+	return false;
+}
+
 bool Game::can_step() const{
+	if(ended) return false;
 	for(const auto& tank: tanks){
 		if(!tank.can_advance()) return false;
 	}
@@ -43,6 +84,19 @@ void Game::step(){
 		tank.advance(*round);
 	}
 	round->step();
+
+	if(end_timer == 0) {
+		if(score_settings.method == ScoringMethod::LAST_SURVIVOR_END){
+			for(int i = 0; i < tanks.size(); i++){
+				if(tanks[i].get_state().alive){
+					score[teams[i]]++;
+					break;
+				}
+			}
+		}
+		new_round();
+	}
+	else if(end_timer > 0) end_timer--;
 }
 
 PlayerInterface& Game::get_player_interface(int player){
@@ -127,9 +181,49 @@ void Game::advance(){
 
 void Game::allow_step(){}
 
+const int ROUND_END_TIMER = 120;
+
 void Game::kill_tank(int index){
 	tanks[index].kill();
+
+	vector<bool> team_alive(score.size(), false);
+	int team_count = 0;
+
+	for(int i = 0; i < tanks.size(); i++){
+		if(team_alive[teams[i]]) continue;
+		if(tanks[i].get_state().alive){
+			team_count++;
+			team_alive[teams[i]] = true;
+		}
+	}
+	
+	switch(score_settings.method){
+	case ScoringMethod::LAST_SURVIVOR_END:
+		break;
+	case ScoringMethod::LAST_SURVIVOR:
+		if(team_count == 1){
+			for(int i = 0; i < team_alive.size(); i++){
+				if(team_alive[i] && teams[index] != i) score[i]++;
+			}
+		}
+		break;
+	case ScoringMethod::TEAM_DEATH:
+		if(!team_alive[teams[index]]){
+			for(int i = 0; i < team_alive.size(); i++){
+				if(team_alive[i]) score[i]++;
+			}
+		}
+		break;
+	case ScoringMethod::PLAYER_DEATH:
+		for(int i = 0; i < team_alive.size(); i++){
+			if(team_alive[i] && teams[index] != i) score[i]++;
+		}
+		break;
+	}
+	
+	if(team_count <= 1 && end_timer == -1) end_timer = ROUND_END_TIMER;
 }
+
 void Game::upgrade_tank(int index, Upgrade::Type type){
 	tanks[index].set_upgrade(type);
 }

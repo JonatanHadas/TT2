@@ -52,17 +52,37 @@ int main(int argc, char** argv){
 	SDL_GetRendererOutputSize(renderer, &screen_w, &screen_h);
 	SDL_RenderSetLogicalSize(renderer, screen_w, screen_h);
 
+	ScoreSettings scores(
+		ScoringMethod::LAST_SURVIVOR_END,
+		WinCriterion::NEVER,
+		10,
+		2
+	);
+
 	vector<int> colors;
-	for(int i = 0; i < 3; i++) colors.push_back(i);
+	vector<int> teams;
+	for(int i = 0; i < 3; i++){
+		colors.push_back(i);
+		teams.push_back(i);
+	}
 	GameSettings settings(
-		colors
+		move(scores),
+		3,
+		move(teams),
+		move(colors)
 	);
 	
 	set<Upgrade::Type> allowed_upgrades({
 		Upgrade::Type::DEATH_RAY
 	});
 
-	Game game(MazeGeneration::EXPAND_TREE, allowed_upgrades, settings.colors.size());
+	Game game(
+		MazeGeneration::EXPAND_TREE,
+		settings.scores,
+		allowed_upgrades,
+		settings.teams,
+		settings.team_num
+	);
 	
 	map<PlayerInterface*, unique_ptr<Controller>> controllers;
 	controllers.insert(make_pair(

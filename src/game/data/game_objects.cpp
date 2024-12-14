@@ -229,3 +229,32 @@ DeathRayPath DeathRayPath::deserialize(istream& input){
 	
 	return DeathRayPath(path, owner);
 }
+
+ScoreSettings::ScoreSettings(
+	ScoringMethod method,
+	WinCriterion criterion,
+	int amount,
+	int tie_break_threshold
+) : 
+	method(method),
+	criterion(criterion),
+	amount(amount),
+	tie_break_threshold(tie_break_threshold) {
+	
+}
+
+void ScoreSettings::serialize(ostream& output) const{
+	serialize_value(output, (char)method);
+	serialize_value(output, (char)criterion);
+	serialize_value(output, amount);
+	serialize_value(output, tie_break_threshold);
+}
+
+ScoreSettings ScoreSettings::deserialize(istream& input){
+	auto method = (ScoringMethod)deserialize_value<char>(input);
+	auto criterion = (WinCriterion)deserialize_value<char>(input);
+	auto amount = deserialize_value<int>(input);
+	auto tie_break_threshold = deserialize_value<int>(input);
+	
+	return ScoreSettings(method, criterion, amount, tie_break_threshold);	
+}

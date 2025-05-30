@@ -174,4 +174,35 @@ public:
 	static DeathRayPath deserialize(istream& input);
 };
 
+enum class WinCriterion : char{
+	BY_SCORE = 0,
+	BY_ROUND = 1,
+	NEVER = 2,
+};
+
+enum class ScoringMethod : char{
+	LAST_SURVIVOR_END = 0,
+	LAST_SURVIVOR = 1,
+	TEAM_DEATH = 2,
+	PLAYER_DEATH = 3,
+};
+
+class ScoreSettings{
+public:
+	ScoringMethod method;
+	WinCriterion criterion;
+	int tie_break_threshold;
+	int amount;
+	
+	ScoreSettings(
+		ScoringMethod method,
+		WinCriterion criterion,
+		int amount,
+		int tie_break_threshold
+	);
+	
+	void serialize(ostream& output) const;
+	static ScoreSettings deserialize(istream& input);
+};
+
 #endif

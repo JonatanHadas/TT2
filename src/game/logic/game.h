@@ -26,21 +26,29 @@ class RemoteMissileController;
 
 class Game : public GameView, public GameAdvancer, public GameObserverHub {
 	const MazeGeneration maze_generation;
+	const ScoreSettings score_settings;
 	const vector<Upgrade::Type> allowed_upgrades;
 	unique_ptr<Round> round;
 	int round_num;
+	int end_timer;
+	bool ended;
 
+	vector<int> score;
+	const vector<int> teams;
 	vector<Tank> tanks;
 
 	void new_round();
 
 	bool can_step() const;
 	void step();
+	bool check_end();
 public:
 	Game(
 		MazeGeneration maze_generation,
+		const ScoreSettings& score_settings,
 		const set<Upgrade::Type> allowed_upgrades,
-		int tank_num
+		const vector<int>& teams,
+		int team_num
 	);
 
 	PlayerInterface& get_player_interface(int player);
@@ -54,7 +62,10 @@ public:
 	vector<MineCompleteState> get_mines() const;
 	vector<DeathRayState> get_death_rays() const;
 	const set<unique_ptr<Upgrade>>& get_upgrades() const;
+    
+    const vector<int>& get_scores() const;
 
+	bool is_ended();
 	void advance();
 	void allow_step();
 

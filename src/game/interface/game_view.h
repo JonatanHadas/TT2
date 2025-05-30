@@ -59,6 +59,8 @@ public:
 	virtual vector<MineCompleteState> get_mines() const = 0;
 	virtual vector<DeathRayState> get_death_rays() const = 0;
 	virtual const set<unique_ptr<Upgrade>>& get_upgrades() const = 0;
+    
+    virtual const vector<int>& get_scores() const = 0;
 };
 
 #endif

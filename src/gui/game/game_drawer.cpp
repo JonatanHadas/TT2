@@ -1,5 +1,7 @@
 #include "game_drawer.h"
 
+#include "../utils/utils.h"
+
 #include "../utils/images.h"
 
 #include "../utils/colors.h"
@@ -9,6 +11,7 @@
 #include "../../game/logic/logic.h"
 
 #include <map>
+#include <string>
 
 #define DRAW_SCALE 100
 
@@ -605,13 +608,22 @@ Texture& BoardDrawer::get_texture() const{
 	return *texture;
 }
 
+const TankImage& BoardDrawer::get_tank_image(int index) const{
+    return tank_images[index];
+}
+
 GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
 	view(view),
 	settings(settings),
 	board_drawer(view, settings),
+    teams(settings.team_num),
+    last_scores(settings.team_num, 0),
+    scores(settings.team_num),
 	is_initialized(false) {
 		
-		
+	for(int player = 0; player < settings.teams.size(); player++){
+        teams[settings.teams[player]].push_back(player);
+    }
 }
 
 void GameDrawer::init(SDL_Renderer* renderer){
@@ -624,6 +636,8 @@ void GameDrawer::init(SDL_Renderer* renderer){
 	}
 }
 
+const unique_ptr<Font>& SCORE_FONT = register_font(40);
+
 void GameDrawer::draw(SDL_Renderer* renderer){
 	init(renderer);
 
@@ -635,15 +649,43 @@ void GameDrawer::draw(SDL_Renderer* renderer){
 	int w, h;
 	SDL_QueryTexture(board_drawer.get_texture().get(), NULL, NULL, &w, &h);
 	
-	int max_width = screen_width * 0.9;
-	int max_height = screen_height * 0.9;
-	
-	board_rect.w = max_width * h < max_height * w ? max_width : max_height * w / h;
-	board_rect.h = max_width * h > max_height * w ? max_height : max_width * h / w;
+    rescale(
+        (board_rect.w = w), (board_rect.h = h),
+        screen_width * 0.9, screen_height * 0.8
+    );
 	board_rect.x = (screen_width - board_rect.w) / 2;
-	board_rect.y = (screen_height - board_rect.h) / 2;
+	board_rect.y = (screen_height * 0.9 - board_rect.h) / 2;
 	
     SDL_RenderCopy(renderer, board_drawer.get_texture().get(), NULL, &board_rect);
+    
+    SDL_Rect player_rect;
+    rescale(
+        (player_rect.w = 100), (player_rect.h = 55),
+        screen_width, screen_height * 0.04
+    );
+    int score_y = screen_height * 0.95;
+    int team_width = screen_width * 0.7 / teams.size();
+    
+    for(int team = 0; team < teams.size(); team++){
+        int score_x = (team + 0.5) * screen_width / teams.size();
+        
+        for(int i = 0; i < teams[team].size(); i++){
+            double x = (1 + 2. * i - teams[team].size()) / (2. * teams[team].size());
+            player_rect.x = score_x + team_width * x - player_rect.w / 2;
+            player_rect.y = score_y - screen_height * 0.05 * (1 - 4*x*x) - player_rect.h / 2;
+            
+            SDL_RenderCopy(
+                renderer,
+                board_drawer.get_tank_image(teams[team][i]).icon.get(),
+                NULL, &player_rect
+            );
+            
+            if(scores[team] == nullptr || view->get_scores()[team] != last_scores[team]){
+                scores[team] = make_unique<Msg>(to_string(view->get_scores()[team]), text_color, *SCORE_FONT, renderer);
+            }
+            scores[team]->render_centered(score_x, score_y, Alignment::CENTER, screen_height * 0.05);
+        }
+    }
 }
 
 void GameDrawer::step(){

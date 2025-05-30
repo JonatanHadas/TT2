@@ -6,6 +6,8 @@
 
 using namespace std;
 
+void rescale(int& w, int& h, int max_w, int max_h);
+
 class Texture{
 	SDL_Texture* texture;
 public:

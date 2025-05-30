@@ -48,6 +48,7 @@ const TankSourceImage RAY_GUN[] = {
 	register_tank_image(TANK "raygun3"),
 };
 const TankSourceImage DEATH_RAY = register_tank_image(TANK "deathray");
+const TankSourceImage ICON = register_tank_image(TANK "icon");
 
 class BaseTankTexture : public TankTexture{
 	Texture get_image(SDL_Renderer* renderer, const TankSourceImage& source) const{
@@ -112,7 +113,8 @@ public:
 				get_image(renderer, RAY_GUN[2]),
 				get_image(renderer, RAY_GUN[3]),
 			},
-			.death_ray = get_image(renderer, DEATH_RAY)
+			.death_ray = get_image(renderer, DEATH_RAY),
+            .icon = get_image(renderer, ICON)
 		};
 	}
 };

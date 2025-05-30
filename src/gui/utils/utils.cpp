@@ -1,5 +1,11 @@
 #include "utils.h"
 
+void rescale(int& w, int& h, int max_w, int max_h){
+    int new_w = max_w * h < max_h * w ? max_w : max_h * w / h;
+    h = max_w * h > max_h * w ? max_h : max_w * h / w;
+    w = new_w;
+}
+
 Texture::Texture(
 	SDL_Renderer* renderer,
 	unsigned int format, int access,

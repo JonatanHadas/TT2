@@ -5,6 +5,7 @@
 #include "../../game/interface/game_view.h"
 
 #include "../utils/utils.h"
+#include "../utils/texts.h"
 
 #include "tank_images.h"
 
@@ -49,6 +50,8 @@ public:
 	BoardDrawer(GameView* view, const GameSettings& settings);
 	
 	void draw(SDL_Renderer* renderer);
+    
+    const TankImage& get_tank_image(int index) const;
 	
 	Texture& get_texture() const;
 };
@@ -61,6 +64,10 @@ class GameDrawer{
 	BoardDrawer board_drawer;
 	bool is_initialized;
 	int screen_width, screen_height;
+    
+    vector<vector<int>> teams;
+    vector<int> last_scores;
+    vector<unique_ptr<Msg>> scores;
 
 	void init(SDL_Renderer* renderer);
 public:

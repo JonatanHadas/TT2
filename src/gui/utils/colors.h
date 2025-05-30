@@ -10,5 +10,6 @@ using namespace std;
 extern SDL_Color bg_color;
 extern SDL_Color board_color;
 extern SDL_Color wall_color;
+extern SDL_Color text_color;
 
 #endif

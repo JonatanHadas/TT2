@@ -65,11 +65,15 @@ HEADS_gui/game/game_drawer := gui/game/game_drawer gui/utils/utils gui/utils/tex
 HEADS_gui/game/game_gui := gui/game/game_gui gui/gui gui/game/game_drawer gui/utils/texts gui/utils/utils gui/utils/colors game/interface/game_view game/interface/game_advancer game/interface/player_interface game/data/game_objects utils/numbers game/data/game_settings gui/controls/keyset gui/controls/controller gui/game/tank_images
 HEADS_gui/game/tank_images := gui/game/tank_images gui/utils/images gui/utils/utils
 
+# Menu
+
+HEADS_gui/menu/main_menu := gui/menu/main_menu gui/gui gui/utils/colors
+
 ## Executables
 
-HEADS_client_main := gui/game/game_gui gui/gui gui/game/game_drawer gui/utils/texts gui/utils/utils gui/utils/colors game/logic/game game/logic/maze game/interface/game_view game/interface/game_advancer game/interface/player_interface game/interface/game_observer_hub game/interface/game_observer game/data/game_objects utils/numbers gui/controls/keyset gui/controls/controller gui/game/tank_images
+HEADS_client_main := gui/menu/main_menu gui/game/game_gui gui/gui gui/game/game_drawer gui/utils/texts gui/utils/utils gui/utils/colors game/logic/game game/logic/maze game/interface/game_view game/interface/game_advancer game/interface/player_interface game/interface/game_observer_hub game/interface/game_observer game/data/game_objects utils/numbers gui/controls/keyset gui/controls/controller gui/game/tank_images
 
-CLIENT_OBJECTS := client_main gui/gui gui/game/game_gui gui/game/game_drawer gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/interface/game_observer_hub gui/utils/images gui/game/tank_images
+CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/game/game_gui gui/game/game_drawer gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/interface/game_observer_hub gui/utils/images gui/game/tank_images
 SERVER_OBJECTS := 
 COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze utils/numbers game/data/game_settings game/logic/logic utils/serialization
 

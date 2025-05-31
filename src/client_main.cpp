@@ -5,9 +5,8 @@
 
 #include "gui/gui.h"
 #include "gui/utils/images.h"
-#include "gui/game/game_gui.h"
-#include "gui/controls/keyset.h"
-#include "game/logic/game.h"
+#include "gui/utils/texts.h"
+#include "gui/menu/main_menu.h"
 
 using namespace std;
 
@@ -88,71 +87,9 @@ int main(int argc, char** argv){
 	SDL_GetRendererOutputSize(renderer, &screen_w, &screen_h);
 	SDL_RenderSetLogicalSize(renderer, screen_w, screen_h);
 
-	ScoreSettings scores(
-		ScoringMethod::LAST_SURVIVOR_END,
-		WinCriterion::NEVER,
-		10,
-		2
-	);
-    
-    int player_num = 14;
-    int per_team = 5;
-
-	vector<int> colors;
-	vector<int> teams;
-	for(int i = 0; i < player_num; i++){
-		colors.push_back(i);
-		teams.push_back(i / per_team);
-	}
-
-	GameSettings settings(
-		move(scores),
-		(player_num - 1) / per_team + 1,
-		move(teams),
-		move(colors)
-	);
-	
-	set<Upgrade::Type> allowed_upgrades({
-		Upgrade::Type::DEATH_RAY
-	});
-
-	Game game(
-		MazeGeneration::EXPAND_TREE,
-		settings.scores,
-		allowed_upgrades,
-		settings.teams,
-		settings.team_num
-	);
-	
-	map<PlayerInterface*, unique_ptr<Controller>> controllers;
-	controllers.insert(make_pair(
-		&game.get_player_interface(0),
-		make_unique<KeyController>(KeySet({
-			.left=SDL_SCANCODE_LEFT,
-			.right=SDL_SCANCODE_RIGHT,
-			.forward=SDL_SCANCODE_UP,
-			.back=SDL_SCANCODE_DOWN,
-			.shoot=SDL_SCANCODE_SPACE,
-		}))
-	));
-	controllers.insert(make_pair(
-		&game.get_player_interface(1),
-		make_unique<KeyController>(KeySet({
-			.left=SDL_SCANCODE_A,
-			.right=SDL_SCANCODE_D,
-			.forward=SDL_SCANCODE_W,
-			.back=SDL_SCANCODE_S,
-			.shoot=SDL_SCANCODE_TAB,
-		}))
-	));
-	for(int i = 2; i < player_num; i++) game.get_player_interface(i).set_active(false);
-	
-	GameGui gui(
-		&game,
-		&game,
-		settings,
-		move(controllers)
-	);
+	MainMenu gui(
+        screen_w, screen_h
+    );
 
 	mainloop(gui, renderer);
 	

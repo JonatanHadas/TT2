@@ -65,6 +65,7 @@ class GameDrawer{
 	bool is_initialized;
 	int screen_width, screen_height;
     
+    unique_ptr<Font> score_font;
     vector<vector<int>> teams;
     vector<int> last_scores;
     vector<unique_ptr<Msg>> scores;

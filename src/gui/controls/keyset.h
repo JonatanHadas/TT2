@@ -34,14 +34,14 @@ class KeySetManager{
 	
 	int next_id;
 	
-	const char* filename;
+	const string filename;
 	
 	void load();
 	void save() const;
 	
 	int get_index(int id) const;
 public:
-	KeySetManager(const char* filename);
+	KeySetManager(const string& filename);
 	
 	const KeySet& get_keys(int id) const;
 	void set_keys(int id, const KeySet& keys);

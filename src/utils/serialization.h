@@ -45,7 +45,7 @@ T deserialize_int(istream& input){
 	char data[size];
 	input.read(data, size);
 	
-	T result;
+	T result = 0;
 	for(unsigned int i = 0; i < size; i++){
 		result |= data[i] << (i << 3);
 	}

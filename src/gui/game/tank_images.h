@@ -33,6 +33,7 @@ class TankTexture{
 public:
 	virtual TankImage get_tank_image(SDL_Renderer* renderer) const = 0;
 	virtual SDL_Color random_color() const = 0;
+    virtual void fill(SDL_Renderer* renderer) const = 0;
 };
 
 extern const vector<unique_ptr<TankTexture>> TANK_TEXTURES;

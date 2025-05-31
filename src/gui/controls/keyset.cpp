@@ -56,8 +56,10 @@ KeyState KeyController::get_state(){
 	return result;
 }
 
-KeySetManager::KeySetManager(const char* filename) :
-	filename(filename) {
+#define BASE_PATH "game_data/"
+
+KeySetManager::KeySetManager(const string& filename) :
+	filename(BASE_PATH + filename) {
 		
 	load();
 }
@@ -68,17 +70,17 @@ void KeySetManager::load(){
 	if(!file.is_open()) return;
 
 	keysets = deserialize_value<vector<KeySet>>(file);
-	
+    
 	file.close();
 }
 
 void KeySetManager::save() const {
 	ofstream file;
 	file.open(filename, ios::out | ios::binary);
-	
+
 	serialize_value<vector<KeySet>>(file, keysets);
 	
-	file << fflush;
+	file << flush;
 	
 	file.close();
 }

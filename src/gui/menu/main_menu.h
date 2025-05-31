@@ -5,11 +5,21 @@
 
 #include "../gui.h"
 
+#include "../utils/subview_manager.h"
+
+#include "players_menu.h"
+
 class MainMenu : public Gui{
     int screen_width, screen_height;
+    
+    SubViewManager view_manager;
+    
+    unique_ptr<PlayersMenu> players;
 public:
     MainMenu(
-        int screen_width, int screen_height
+        int screen_width, int screen_height,
+        TextCompleter& name_completer,
+        KeySetManager& key_manager
     );
     ~MainMenu();
     

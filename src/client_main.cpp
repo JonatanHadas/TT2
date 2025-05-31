@@ -7,6 +7,8 @@
 #include "gui/utils/images.h"
 #include "gui/utils/texts.h"
 #include "gui/menu/main_menu.h"
+#include "gui/controls/keyset.h"
+#include "utils/text_completer.h"
 
 using namespace std;
 
@@ -83,12 +85,18 @@ int main(int argc, char** argv){
 
 	SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "best");
 
+	KeySetManager key_manager("keys");
+	
+	TextCompleter name_completer("names");
+
 	int screen_w, screen_h;
 	SDL_GetRendererOutputSize(renderer, &screen_w, &screen_h);
 	SDL_RenderSetLogicalSize(renderer, screen_w, screen_h);
 
 	MainMenu gui(
-        screen_w, screen_h
+        screen_w, screen_h,
+        name_completer,
+        key_manager
     );
 
 	mainloop(gui, renderer);

@@ -12,15 +12,17 @@ class GameSettings{
 public:
 	GameSettings(
 		ScoreSettings&& scores,
-		int team_num,
+		vector<string>&& team_names,
 		vector<int>&& teams,
-		vector<int>&& colors
+		vector<int>&& colors,
+        vector<string>&& names
 	);
 
 	ScoreSettings scores;
-	int team_num;
+	vector<string> team_names;
 	vector<int> teams;
 	vector<int> colors;
+    vector<string> names;
 
 	void serialize(ostream& output) const;
 	static GameSettings deserialize(istream& input);

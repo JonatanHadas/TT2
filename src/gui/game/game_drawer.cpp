@@ -616,9 +616,9 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
 	view(view),
 	settings(settings),
 	board_drawer(view, settings),
-    teams(settings.team_num),
-    last_scores(settings.team_num, 0),
-    scores(settings.team_num),
+    teams(settings.team_names.size()),
+    last_scores(settings.team_names.size(), 0),
+    scores(settings.team_names.size()),
 	is_initialized(false) {
 		
 	for(int player = 0; player < settings.teams.size(); player++){
@@ -626,17 +626,19 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
     }
 }
 
+auto& SCORE_FONT = register_font(40);
+
 void GameDrawer::init(SDL_Renderer* renderer){
 	if(!is_initialized){
 		SDL_GetRendererOutputSize(renderer, &screen_width, &screen_height);
 
 		SDL_RenderSetLogicalSize(renderer, screen_width, screen_height);
+        
+        score_font = make_unique<Font>(*SCORE_FONT, screen_height * 0.05); 
 
 		is_initialized = true;		
 	}
 }
-
-const unique_ptr<Font>& SCORE_FONT = register_font(40);
 
 void GameDrawer::draw(SDL_Renderer* renderer){
 	init(renderer);
@@ -681,9 +683,9 @@ void GameDrawer::draw(SDL_Renderer* renderer){
             );
             
             if(scores[team] == nullptr || view->get_scores()[team] != last_scores[team]){
-                scores[team] = make_unique<Msg>(to_string(view->get_scores()[team]), text_color, *SCORE_FONT, renderer);
+                scores[team] = make_unique<Msg>(to_string(view->get_scores()[team]), text_color, *score_font, renderer);
             }
-            scores[team]->render_centered(score_x, score_y, Alignment::CENTER, screen_height * 0.05);
+            scores[team]->render_centered(score_x, score_y, Alignment::CENTER);
         }
     }
 }

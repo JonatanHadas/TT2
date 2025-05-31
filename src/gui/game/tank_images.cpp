@@ -79,7 +79,7 @@ class BaseTankTexture : public TankTexture{
 		));
 		
 		result.do_with_texture(renderer, [&](){
-			fill_texture(renderer);
+			fill(renderer);
 			SDL_RenderCopy(renderer, source.color->get(), NULL, NULL);
 			SDL_RenderCopy(renderer, source.light->get(), NULL, NULL);			
 		});
@@ -88,8 +88,6 @@ class BaseTankTexture : public TankTexture{
 
 		return result;
 	}
-protected:
-	virtual void fill_texture(SDL_Renderer* renderer) const = 0;	
 public:
 	TankImage get_tank_image(SDL_Renderer* renderer) const{
 		return {
@@ -121,25 +119,21 @@ public:
 
 class SolidColorTexture : public BaseTankTexture {
 	const SDL_Color color;
-protected:
-	void fill_texture(SDL_Renderer* renderer) const{
-		SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, 255);
-		SDL_RenderClear(renderer);
-	}
 public:
 	SolidColorTexture(const SDL_Color& color) : color(color) {}
 
 	SDL_Color random_color() const {
 		return color;
 	}
+
+	void fill(SDL_Renderer* renderer) const{
+		SDL_SetRenderDrawColor(renderer, color.r, color.g, color.b, 255);
+		SDL_RenderClear(renderer);
+	}
 };
 
 class TexutedTankTexture : public BaseTankTexture {
 	const TextureImage image;
-protected:
-	void fill_texture(SDL_Renderer* renderer) const{
-		SDL_RenderCopy(renderer, image.texture->get(), NULL, NULL);
-	}
 public:
 	TexutedTankTexture(const TextureImage& image) : image(image) {}
 	
@@ -148,6 +142,10 @@ public:
 			rand_range(0, image.surface->get()->w),
 			rand_range(0, image.surface->get()->h)
 		);
+	}
+
+	void fill(SDL_Renderer* renderer) const{
+		SDL_RenderCopy(renderer, image.texture->get(), NULL, NULL);
 	}
 };
 

@@ -4,31 +4,31 @@
 
 #define FONT_PATH "data/fonts/arial.ttf"
 
-Font::Font(int size) :
+TtfFont::TtfFont(int size) :
     font(TTF_OpenFont(FONT_PATH, size)) {}
 
-Font::~Font(){
+TtfFont::~TtfFont(){
     if(font != nullptr){
         TTF_CloseFont(font);
     }
 }
 
-Font::Font(Font&& instance) : font(instance.font){
+TtfFont::TtfFont(TtfFont&& instance) : font(instance.font){
     instance.font = nullptr;
 }
-Font& Font::operator=(Font&& instance){
+TtfFont& TtfFont::operator=(TtfFont&& instance){
     font = instance.font;
     instance.font = nullptr;
     
     return *this;
 }
 
-TTF_Font* Font::get() const{
+TTF_Font* TtfFont::get() const{
     return font;
 }
 
-map<int, unique_ptr<Font>>& get_fonts(){
-    static map<int, unique_ptr<Font>> fonts;
+map<int, unique_ptr<TtfFont>>& get_fonts(){
+    static map<int, unique_ptr<TtfFont>> fonts;
     return fonts;
 }
 
@@ -41,7 +41,7 @@ void clear_fonts(){
 bool load_fonts(){
 	atexit(clear_fonts);
 	for(auto& [size, font]: get_fonts()){
-        font = make_unique<Font>(size);
+        font = make_unique<TtfFont>(size);
         if(font == nullptr || font->get() == nullptr){
             return false;
         }
@@ -49,15 +49,20 @@ bool load_fonts(){
 	return true;
 }
 
-const unique_ptr<Font>& register_font(int size){
+const unique_ptr<TtfFont>& register_font(int size){
     if(get_fonts().count(size) == 0) get_fonts().insert({size, nullptr});
     return get_fonts()[size];
 }
 
+
+Font::Font(const TtfFont& font, int height) :
+    font(font), height(height) {}
+
+
 Msg::Msg(const string& text, const SDL_Color& color, const Font& font, SDL_Renderer* renderer)
     : renderer(renderer) {
 	renderer;
-	SDL_Surface* surf = TTF_RenderUTF8_Blended( font.get(), text.empty() ? " " : text.c_str(), color);
+	SDL_Surface* surf = TTF_RenderUTF8_Blended( font.font.get(), text.empty() ? " " : text.c_str(), color);
 	if(surf == nullptr){img = nullptr; w = -1; h = -1;}
 	else{
 		img = make_unique<Texture>(renderer, surf);
@@ -66,19 +71,25 @@ Msg::Msg(const string& text, const SDL_Color& color, const Font& font, SDL_Rende
 		SDL_SetTextureAlphaMod(img->get(), color.a);
 		SDL_FreeSurface(surf);
 	}
+    
+    if(font.height != 0){
+        w = w * font.height / h;
+        h = font.height;
+    }
 }
 
-void Msg::render_centered(int x, int y, Alignment alignment, int new_h){
+void Msg::render_centered(int x, int y, Alignment alignment, int max_w){
 	SDL_Rect dst;
-    if(new_h == 0){
-        dst.h = h;
-        dst.w = w;
+    
+    if(max_w > 0 && max_w < w){
+        dst.w = max_w;
+        dst.h = h * max_w / w;
     }
     else{
-        dst.h = new_h;
-        dst.w = w * new_h / h;
+        dst.w = w;
+        dst.h = h;
     }
-
+    
 	switch(alignment){
 	case Alignment::RIGHT:
 		dst.x = x - dst.w;
@@ -96,4 +107,8 @@ void Msg::render_centered(int x, int y, Alignment alignment, int new_h){
 
 bool Msg::exists(){
 	return img != nullptr && img->get() != nullptr;
+}
+
+int Msg::get_width(){
+    return w;
 }

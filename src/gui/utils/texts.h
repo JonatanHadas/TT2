@@ -17,19 +17,27 @@ enum class Alignment{
     CENTER
 };
 
-class Font{
+class TtfFont{
     TTF_Font* font;
 public:
-    explicit Font(int size);
-    ~Font();
+    explicit TtfFont(int size);
+    ~TtfFont();
     
-    Font(Font&& font);
-    Font& operator=(Font&& font);
+    TtfFont(TtfFont&& font);
+    TtfFont& operator=(TtfFont&& font);
     
     TTF_Font* get() const;
 };
 
-const unique_ptr<Font>& register_font(int size);
+class Font{
+public:
+    const TtfFont& font;
+    const int height;
+
+    Font(const TtfFont& font, int height);
+};
+
+const unique_ptr<TtfFont>& register_font(int size);
 
 bool load_fonts();
 
@@ -39,8 +47,9 @@ class Msg{
 	int w,h;
 public:
 	Msg(const string& text, const SDL_Color& color, const Font& type, SDL_Renderer* renderer);
-	void render_centered(int x, int y, Alignment a, int h = 0);
+	void render_centered(int x, int y, Alignment a, int max_w = 0);
 	bool exists();
+    int get_width();
 };
 
 #endif

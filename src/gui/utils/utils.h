@@ -3,6 +3,7 @@
 
 #include <SDL.h>
 #include <functional>
+#include <memory>
 
 using namespace std;
 
@@ -34,5 +35,9 @@ public:
 	
 	void do_with_texture(SDL_Renderer* renderer, function<void()> todo);
 };
+
+unique_ptr<Texture> make_cross(SDL_Renderer* renderer, int size, double ratio);
+
+double follow(double current, double target, double speed);
 
 #endif

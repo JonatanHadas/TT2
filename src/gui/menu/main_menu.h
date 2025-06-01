@@ -8,6 +8,7 @@
 #include "../utils/subview_manager.h"
 
 #include "players_menu.h"
+#include "game_startup_menu.h"
 
 class MainMenu : public Gui{
     int screen_width, screen_height;
@@ -15,6 +16,13 @@ class MainMenu : public Gui{
     SubViewManager view_manager;
     
     unique_ptr<PlayersMenu> players;
+	unique_ptr<GameStartupMenu> startup;
+
+	shared_ptr<GameCreator> game_creator;
+
+	function<bool()> allow_ready;
+
+	void sync_display();
 public:
     MainMenu(
         int screen_width, int screen_height,

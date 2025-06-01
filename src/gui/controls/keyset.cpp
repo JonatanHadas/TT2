@@ -32,6 +32,14 @@ KeySet KeySet::deserialize(istream& input){
 	return value;
 }
 
+bool KeySet::undefined() const{
+    return shoot == SDL_SCANCODE_UNKNOWN ||
+           forward == SDL_SCANCODE_UNKNOWN ||
+           back == SDL_SCANCODE_UNKNOWN ||
+           right == SDL_SCANCODE_UNKNOWN ||
+           left == SDL_SCANCODE_UNKNOWN;
+}
+
 KeyController::KeyController(const KeySet& key_set) : key_set(key_set) {}
 
 void KeyController::handle_event(const SDL_Event& event){

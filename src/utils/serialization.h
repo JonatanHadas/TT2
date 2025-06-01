@@ -1,25 +1,16 @@
 #ifndef _SERIALIZATION_H
 #define _SERIALIZATION_H
 
+#include "serializer.h"
+
 #include <iostream>
 #include <ostream>
 #include <istream>
 #include <vector>
+#include <set>
 #include <array>
 
 using namespace std;
-
-template<typename T>
-class Serializer{
-public:
-	static void serialize(ostream& output, const T& value){
-		value.serialize(output);
-	}
-	
-	static T deserialize(istream& input){
-		return T::deserialize(input);
-	}
-};
 
 template<typename T>
 void serialize_value(ostream& output, T value){
@@ -102,6 +93,30 @@ public:
 		auto size  = deserialize_value<unsigned int>(input);
 		for(unsigned int i = 0; i < size; i++){
 			result.push_back(deserialize_value<T>(input));
+		}
+		
+		return result;
+	}
+};
+
+template<typename T>
+class Serializer<set<T>>{
+public:
+	static void serialize(ostream& output, const set<T>& value){
+		unsigned int length = value.size();
+		serialize_value(output, length);
+		
+		for(T element: value){
+			serialize_value(output, element);
+		}
+	}
+
+	static set<T> deserialize(istream& input){
+		set<T> result;
+		
+		auto size  = deserialize_value<unsigned int>(input);
+		for(unsigned int i = 0; i < size; i++){
+			result.insert(deserialize_value<T>(input));
 		}
 		
 		return result;

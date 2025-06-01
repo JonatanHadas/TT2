@@ -8,7 +8,7 @@ DBG_FLAGS = -g
 ifeq ($(SYS), Linux)
 	CMP_FLAGS = -I"/usr/include/SDL2" -std=c++17 $(DBG_FLAGS)
 	LNK_FLAGS = -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf
-	EXEC_EXT = 
+	EXEC_EXT =
 else
 ifeq ($(findstring MINGW32, $(SYS)), MINGW32)
 	CMP_FLAGS = -I"C:\MinGW\include\SDL2" -std=c++17 $(DBG_FLAGS)
@@ -21,71 +21,135 @@ endif
 
 ## Utils
 
-HEADS_utils/utils := utils/utils
-HEADS_utils/numbers := utils/numbers	
-HEADS_utils/serialization := utils/serialization
-HEADS_utils/utf8 := utils/utf8
-HEADS_utils/text_completer := utils/text_completer utils/serialization utils/utils
+DEPS_utils/utils = utils/utils
+DEPS_utils/numbers = utils/numbers
+DEPS_utils/serializer = utils/serializer
+DEPS_utils/serialization = utils/serialization $(DEPS_utils/serializer)
+DEPS_utils/utf8 = utils/utf8
+DEPS_utils/text_completer = utils/text_completer
+
+HEADS_utils/utils = $(DEPS_utils/utils)
+HEADS_utils/numbers = $(DEPS_utils/numbers) $(DEPS_utils/utils) $(DEPS_utils/serialization)
+HEADS_utils/serialization = $(DEPS_utils/serialization)
+HEADS_utils/utf8 = $(DEPS_utils/utf8)
+HEADS_utils/text_completer = $(DEPS_utils/text_completer) $(DEPS_utils/serialization) $(DEPS_utils/utils)
 
 ## Game objects
 
 # Data
 
-HEADS_game/data/game_objects := game/data/game_objects utils/serialization utils/numbers
-HEADS_game/data/game_settings := game/data/game_settings utils/serialization
+DEPS_game/data/game_objects = game/data/game_objects $(DEPS_utils/numbers) $(DEPS_utils/serializer)
+DEPS_game/data/game_settings = game/data/game_settings $(DEPS_game/data/game_objects)
+DEPS_game/data/default_settings = game/data/default_settings $(DEPS_game/data/game_settings)
 
-# Inreface
+HEADS_game/data/game_objects = $(DEPS_game/data/game_objects) $(DEPS_utils/serialization)
+HEADS_game/data/game_settings = $(DEPS_game/data/game_settings) $(DEPS_utils/serialization)
+HEADS_game/data/default_settings = $(DEPS_game/data/default_settings)
 
-HEADS_game/interface/game_observer_hub := game/interface/game_observer_hub game/interface/game_observer
+# Interface
+
+DEPS_game/interface/game_view = game/interface/game_view $(DEPS_game/data/game_objects)
+DEPS_game/interface/game_observer = game/interface/game_observer $(DEPS_game/data/game_objects)
+DEPS_game/interface/game_observer_hub = game/interface/game_observer_hub $(DEPS_game/interface/game_observer)
+DEPS_game/interface/game_advancer = game/interface/game_advancer
+DEPS_game/interface/player_interface = game/interface/player_interface $(DEPS_game/data/game_objects)
+DEPS_game/interface/game_settings_view = game/interface/game_settings_view $(DEPS_game/data/game_settings)
+DEPS_game/interface/game_settings_observer = game/interface/game_settings_observer $(DEPS_game/data/game_settings)
+DEPS_game/interface/game_settings_observer_hub = game/interface/game_settings_observer_hub $(DEPS_game/interface/game_settings_observer)
+DEPS_game/interface/game_settings_manipulator = game/interface/game_settings_manipulator $(DEPS_game/data/game_objects)
+DEPS_game/interface/game_creator = game/interface/game_creator $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_game/interface/game_settings_observer_hub) $(DEPS_game/interface/game_view) $(DEPS_game/interface/player_interface) $(DEPS_game/interface/game_advancer)
+
+HEADS_game/interface/game_observer_hub = $(DEPS_game/interface/game_observer_hub)
+HEADS_game/interface/game_settings_observer_hub = $(DEPS_game/interface/game_settings_observer_hub)
 
 # Logic
 
-HEADS_game/logic/geometry := game/logic/geometry utils/numbers
-HEADS_game/logic/logic := game/logic/logic game/logic/geometry game/data/game_objects utils/serialization
-HEADS_game/logic/game := game/logic/game game/interface/game_view game/interface/game_advancer game/interface/player_interface game/interface/game_observer_hub game/interface/game_observer game/data/game_objects utils/serialization utils/numbers game/logic/maze game/logic/logic
-HEADS_game/logic/maze := game/logic/maze game/data/game_objects utils/numbers utils/utils
+DEPS_game/logic/geometry = game/logic/geometry $(DEPS_utils/numbers)
+DEPS_game/logic/maze = game/logic/maze $(DEPS_game/data/game_objects)
+DEPS_game/logic/logic = game/logic/logic $(DEPS_game/logic/maze) $(DEPS_game/data/game_objects)
+DEPS_game/logic/game = game/logic/game $(DEPS_game/logic/maze) $(DEPS_utils/numbers) $(DEPS_game/data/game_objects) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/player_interface) $(DEPS_game/interface/game_observer_hub)
+
+HEADS_game/logic/geometry = $(DEPS_game/logic/geometry) $(DEPS_utils/utils) $(DEPS_utils/serialization)
+HEADS_game/logic/maze = $(DEPS_game/logic/maze) $(DEPS_utils/utils)
+HEADS_game/logic/logic = $(DEPS_game/logic/logic) $(DEPS_game/logic/geometry)
+HEADS_game/logic/game = $(DEPS_game/logic/game) $(DEPS_utils/utils) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
+
+# Setup
+
+DEPS_game/setup/game_settings_manager = game/setup/game_settings_manager $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_game/interface/game_settings_observer) $(DEPS_game/interface/game_settings_observer_hub)
+DEPS_game/setup/local_game_creator = game/setup/local_game_creator $(DEPS_game/setup/game_settings_manager) $(DEPS_game/interface/game_creator) $(DEPS_game/logic/game)
+
+HEADS_game/setup/game_settings_manager = $(DEPS_game/setup/game_settings_manager) $(DEPS_utils/utils)
+HEADS_game/setup/local_game_creator = $(DEPS_game/setup/local_game_creator) $(DEPS_game/data/default_settings)
 
 ## GUI
 
-HEADS_gui/gui := gui/gui gui/utils/clock
+DEPS_gui/gui = gui/gui
+
+HEADS_gui/gui = $(DEPS_gui/gui) $(DEPS_gui/utils/clock)
 
 # Utils
 
-HEADS_gui/utils/utils := gui/utils/utils
-HEADS_gui/utils/colors := gui/utils/colors
-HEADS_gui/utils/clock := gui/utils/clock
-HEADS_gui/utils/images := gui/utils/images gui/utils/utils
-HEADS_gui/utils/texts := gui/utils/texts gui/utils/utils
-HEADS_gui/utils/subview := gui/utils/subview gui/utils/utils
-HEADS_gui/utils/subview_manager := gui/utils/subview_manager gui/utils/subview gui/utils/utils
-HEADS_gui/utils/button := gui/utils/button gui/utils/subview gui/utils/utils
-HEADS_gui/utils/textbox := gui/utils/textbox gui/utils/texts gui/utils/utils utils/text_completer utils/utf8
+DEPS_gui/utils/utils = gui/utils/utils
+DEPS_gui/utils/colors = gui/utils/colors
+DEPS_gui/utils/clock = gui/utils/clock
+DEPS_gui/utils/texts = gui/utils/texts $(DEPS_gui/utils/utils)
+DEPS_gui/utils/images = gui/utils/images $(DEPS_gui/utils/utils)
+DEPS_gui/utils/subview = gui/utils/subview $(DEPS_gui/utils/utils)
+DEPS_gui/utils/subview_manager = gui/utils/subview_manager $(DEPS_gui/utils/subview)
+DEPS_gui/utils/button = gui/utils/button $(DEPS_gui/utils/subview)
+DEPS_gui/utils/textbox = gui/utils/textbox $(DEPS_gui/utils/texts) $(DEPS_gui/utils/subview) $(DEPS_utils/text_completer)
 
-# Controlls
+HEADS_gui/utils/utils = $(DEPS_gui/utils/utils)
+HEADS_gui/utils/colors = $(DEPS_gui/utils/colors)
+HEADS_gui/utils/clock = $(DEPS_gui/utils/clock)
+HEADS_gui/utils/texts = $(DEPS_gui/utils/texts)
+HEADS_gui/utils/images = $(DEPS_gui/utils/images)
+HEADS_gui/utils/subview = $(DEPS_gui/utils/subview)
+HEADS_gui/utils/subview_manager = $(DEPS_gui/utils/subview_manager)
+HEADS_gui/utils/button = $(DEPS_gui/utils/button)
+HEADS_gui/utils/textbox = $(DEPS_gui/utils/textbox) $(DEPS_utils/utf8)
 
-HEAD_gui/controls/keyset := gui/controls/keyset gui/controls/controller game/data/game_objects
+# Controls
+
+DEPS_gui/controls/controller = gui/controls/controller $(DEPS_game/data/game_objects)
+DEPS_gui/controls/keyset = gui/controls/keyset $(DEPS_gui/controls/controller)
+
+HEADS_gui/controls/keyset = $(DEPS_gui/controls/keyset) $(DEPS_utils/serialization) $(DEPS_utils/utils)
 
 # Game
 
-HEADS_gui/game/game_drawer := gui/game/game_drawer gui/utils/utils gui/utils/texts gui/utils/colors game/interface/game_view game/data/game_objects utils/numbers game/data/game_settings gui/utils/images gui/game/tank_images
-HEADS_gui/game/game_gui := gui/game/game_gui gui/gui gui/game/game_drawer gui/utils/texts gui/utils/utils gui/utils/colors game/interface/game_view game/interface/game_advancer game/interface/player_interface game/data/game_objects utils/numbers game/data/game_settings gui/controls/keyset gui/controls/controller gui/game/tank_images
-HEADS_gui/game/tank_images := gui/game/tank_images gui/utils/images gui/utils/utils
+DEPS_gui/game/tank_images = gui/game/tank_images $(DEPS_gui/utils/utils)
+DEPS_gui/game/game_drawer = gui/game/game_drawer $(DEPS_game/data/game_settings) $(DEPS_game/interface/game_view) $(DEPS_gui/utils/utils) $(DEPS_gui/utils/texts) $(DEPS_gui/game/tank_images)
+DEPS_gui/game/game_gui = gui/game/game_gui $(DEPS_gui/gui) $(DEPS_game/data/game_settings) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/player_interface) $(DEPS_gui/controls/controller) $(DEPS_gui/game/game_drawer)
+
+HEADS_gui/game/tank_images = $(DEPS_gui/game/tank_images) $(DEPS_gui/utils/images) $(DEPS_utils/utils)
+HEADS_gui/game/game_drawer = $(DEPS_gui/game/game_drawer) $(DEPS_gui/utils/utils) $(DEPS_gui/utils/images) $(DEPS_gui/utils/colors) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
+HEADS_gui/game/game_gui = $(DEPS_gui/game/game_gui)
 
 # Menu
 
-HEADS_gui/menu/menu_font := gui/menu/menu_font gui/utils/texts gui/utils/utils
-HEADS_gui/menu/main_menu := gui/menu/main_menu gui/menu/players_menu gui/gui gui/menu/key_choice_button gui/menu/player_settings game/interface/game_settings_view game/interface/game_settings_manipulator gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/utils gui/utils/texts gui/utils/colors gui/controls/keyset gui/controls/controller
-HEADS_gui/menu/players_menu := gui/menu/players_menu gui/menu/menu_font gui/menu/key_choice_button gui/menu/player_settings game/interface/game_settings_view game/interface/game_settings_manipulator gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/utils gui/utils/texts gui/utils/colors gui/game/tank_images gui/controls/keyset gui/controls/controller
-HEADS_gui/menu/key_choice_button := gui/menu/key_choice_button gui/utils/subview gui/utils/texts gui/utils/utils
-HEADS_gui/menu/player_settings := gui/menu/player_settings game/interface/game_settings_view game/interface/game_settings_manipulator
+DEPS_gui/menu/menu_font = gui/menu/menu_font $(DEPS_gui/utils/texts)
+DEPS_gui/menu/game_startup_menu = gui/menu/game_startup_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/texts) $(DEPS_game/interface/game_creator)
+DEPS_gui/menu/key_choice_button = gui/menu/key_choice_button $(DEPS_gui/utils/subview) $(DEPS_gui/utils/texts)
+DEPS_gui/menu/player_settings = gui/menu/player_settings $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator)
+DEPS_gui/menu/players_menu = gui/menu/players_menu $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/menu/key_choice_button) $(DEPS_gui/menu/player_settings) $(DEPS_gui/controls/keyset)
+DEPS_gui/menu/main_menu = gui/menu/main_menu $(DEPS_gui/gui) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/menu/players_menu) $(DEPS_game/menu/game_startup_menu)
+
+HEADS_gui/menu/menu_font = $(DEPS_gui/menu/menu_font)
+HEADS_gui/menu/game_startup_menu = $(DEPS_gui/menu/game_startup_menu) $(DEPS_gui/game/local_game_creator) $(DEPS_gui/game_network/protocol) $(DEPS_gui/game_network/remote_game_creator) $(DEPS_gui/menu/colors) $(DEPS_gui/menu/sounds)
+HEADS_gui/menu/key_choice_button = $(DEPS_gui/menu/key_choice_button)
+HEADS_gui/menu/player_settings = $(DEPS_gui/menu/player_settings) $(DEPS_utils/utils)
+HEADS_gui/menu/players_menu = $(DEPS_gui/menu/players_menu) $(DEPS_gui/menu/menu_font) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/utils) $(DEPS_gui/game/tank_images)
+HEADS_gui/menu/main_menu = $(DEPS_gui/menu/main_menu) $(DEPS_gui/utils/colors)
 
 ## Executables
 
-HEADS_client_main := gui/menu/main_menu gui/menu/players_menu gui/gui gui/menu/key_choice_button gui/menu/player_settings game/interface/game_settings_view game/interface/game_settings_manipulator gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/game/game_gui gui/gui gui/game/game_drawer gui/utils/texts gui/utils/utils gui/utils/colors game/logic/game game/logic/maze game/interface/game_view game/interface/game_advancer game/interface/player_interface game/interface/game_observer_hub game/interface/game_observer game/data/game_objects utils/numbers gui/controls/keyset gui/controls/controller gui/game/tank_images
+HEADS_client_main = $(DEPS_gui/gui) $(DEPS_gui/utils/images) $(DEPS_gui/utils/texts) $(DEPS_gui/menu/main_menu) $(DEPS_gui/controls/keyset) $(DEPS_utils/text_completer)
 
-CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/menu_font gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/interface/game_observer_hub gui/utils/images gui/game/tank_images gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox utils/utf8 utils/text_completer
-SERVER_OBJECTS := 
-COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze utils/numbers game/data/game_settings game/logic/logic utils/serialization
+CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_startup_menu gui/menu/menu_font gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub gui/utils/images gui/game/tank_images gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox utils/utf8 utils/text_completer
+SERVER_OBJECTS :=
+COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze game/setup/game_settings_manager utils/numbers game/data/default_settings game/data/game_settings game/logic/logic utils/serialization game/interface/game_settings_observer_hub
 
 CLIENT_EXEC := tank_trouble
 SERVER_EXEC := server

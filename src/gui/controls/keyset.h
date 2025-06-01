@@ -11,10 +11,16 @@
 using namespace std;
 
 struct KeySet{
-	SDL_Scancode left, right, forward, back, shoot;
+	SDL_Scancode left = SDL_SCANCODE_UNKNOWN,
+                 right = SDL_SCANCODE_UNKNOWN,
+                 forward = SDL_SCANCODE_UNKNOWN, 
+                 back = SDL_SCANCODE_UNKNOWN,
+                 shoot = SDL_SCANCODE_UNKNOWN;
 	
 	void serialize(ostream& output) const;
 	static KeySet deserialize(istream& input);
+    
+    bool undefined() const;
 };
 
 class KeyController : public Controller{

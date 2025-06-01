@@ -22,7 +22,7 @@ public:
 	
 	virtual void set_team_name(int team, string name) = 0;
 	
-	virtual void set_allowed_upgrade(Upgrade::Type desc, bool allowed) = 0;
+	virtual void set_allowed_upgrade(Upgrade::Type upgrade, bool allowed) = 0;
 	
 	virtual void set_win_criterion(WinCriterion criterion) = 0;
 	virtual void set_scoring_method(ScoringMethod method) = 0;

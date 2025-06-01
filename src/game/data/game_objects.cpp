@@ -92,12 +92,12 @@ Upgrade::Upgrade(int x, int y, Type type) : x(x), y(y), type(type) {}
 void Upgrade::serialize(ostream& output) const{
 	serialize_value(output, x);
 	serialize_value(output, y);
-	serialize_value(output, (unsigned char)type);
+	serialize_value(output, type);
 }
 Upgrade Upgrade::deserialize(istream& input){
 	auto x = deserialize_value<int>(input);
 	auto y = deserialize_value<int>(input);
-	auto type = (Upgrade::Type)deserialize_value<unsigned char>(input);
+	auto type = deserialize_value<Upgrade::Type>(input);
 	
 	return Upgrade(x, y, type);
 }
@@ -125,7 +125,7 @@ void ShotDetails::serialize(ostream& output) const {
 	serialize_value(output, radius);
 	serialize_value(output, timer);
 	serialize_value(output, owner);
-	serialize_value(output, (unsigned char)(type));
+	serialize_value(output, type);
 }
 
 ShotDetails ShotDetails::deserialize(istream& input){
@@ -134,7 +134,7 @@ ShotDetails ShotDetails::deserialize(istream& input){
 	auto radius = deserialize_value<Number>(input);
 	auto timer = deserialize_value<int>(input);
 	auto owner = deserialize_value<int>(input);
-	auto type = (ShotDetails::Type)deserialize_value<unsigned char>(input);
+	auto type = deserialize_value<ShotDetails::Type>(input);
 	
 	return ShotDetails(
 		position, velocity,
@@ -251,10 +251,38 @@ void ScoreSettings::serialize(ostream& output) const{
 }
 
 ScoreSettings ScoreSettings::deserialize(istream& input){
-	auto method = (ScoringMethod)deserialize_value<char>(input);
-	auto criterion = (WinCriterion)deserialize_value<char>(input);
+	auto method = deserialize_value<ScoringMethod>(input);
+	auto criterion = deserialize_value<WinCriterion>(input);
 	auto amount = deserialize_value<int>(input);
 	auto tie_break_threshold = deserialize_value<int>(input);
 	
 	return ScoreSettings(method, criterion, amount, tie_break_threshold);	
+}
+
+void Serializer<Upgrade::Type>::serialize(ostream& output, Upgrade::Type value){
+    serialize_value(output, (char)value);
+}
+Upgrade::Type Serializer<Upgrade::Type>::deserialize(istream& input){
+    return (Upgrade::Type)deserialize_value<char>(input);
+}
+
+void Serializer<ShotDetails::Type>::serialize(ostream& output, ShotDetails::Type value){
+    serialize_value(output, (char)value);
+}
+ShotDetails::Type Serializer<ShotDetails::Type>::deserialize(istream& input){
+    return (ShotDetails::Type)deserialize_value<char>(input);
+}
+
+void Serializer<ScoringMethod>::serialize(ostream& output, ScoringMethod value){
+    serialize_value(output, (char)value);
+}
+ScoringMethod Serializer<ScoringMethod>::deserialize(istream& input){
+    return (ScoringMethod)deserialize_value<char>(input);
+}
+
+void Serializer<WinCriterion>::serialize(ostream& output, WinCriterion value){
+    serialize_value(output, (char)value);
+}
+WinCriterion Serializer<WinCriterion>::deserialize(istream& input){
+    return (WinCriterion)deserialize_value<char>(input);
 }

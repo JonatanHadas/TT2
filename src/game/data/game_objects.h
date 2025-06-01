@@ -2,6 +2,7 @@
 #define _GAME_OBJECTS_H
 
 #include "../../utils/numbers.h"
+#include "../../utils/serializer.h"
 
 #include <ostream>
 #include <istream>
@@ -82,6 +83,14 @@ public:
 	static Upgrade deserialize(istream& input);
 };
 
+template<>
+class Serializer<Upgrade::Type> {
+public:
+	static void serialize(ostream& output, Upgrade::Type value);
+	static Upgrade::Type deserialize(istream& input);
+};
+
+
 class ShotDetails{
 public:
 	enum class Type : unsigned char{
@@ -107,6 +116,14 @@ public:
 	void serialize(ostream& output) const;
 	static ShotDetails deserialize(istream& input);
 };
+
+template<>
+class Serializer<ShotDetails::Type> {
+public:
+	static void serialize(ostream& output, ShotDetails::Type value);
+	static ShotDetails::Type deserialize(istream& input);
+};
+
 
 class ShrapnelDetails{
 public:
@@ -180,11 +197,25 @@ enum class WinCriterion : char{
 	NEVER = 2,
 };
 
+template<>
+class Serializer<WinCriterion> {
+public:
+	static void serialize(ostream& output, WinCriterion value);
+	static WinCriterion deserialize(istream& input);
+};
+
 enum class ScoringMethod : char{
 	LAST_SURVIVOR_END = 0,
 	LAST_SURVIVOR = 1,
 	TEAM_DEATH = 2,
 	PLAYER_DEATH = 3,
+};
+
+template<>
+class Serializer<ScoringMethod> {
+public:
+	static void serialize(ostream& output, ScoringMethod value);
+	static ScoringMethod deserialize(istream& input);
 };
 
 class ScoreSettings{

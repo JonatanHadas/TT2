@@ -9,16 +9,22 @@
 
 #include "players_menu.h"
 #include "game_startup_menu.h"
+#include "game_settings_menu.h"
 
 class MainMenu : public Gui{
     int screen_width, screen_height;
     
+    SDL_Rect settings_rect;
+    
     SubViewManager view_manager;
     
     unique_ptr<PlayersMenu> players;
+	unique_ptr<GameSettingsMenus> settings_menu;
 	unique_ptr<GameStartupMenu> startup;
 
 	shared_ptr<GameCreator> game_creator;
+
+	TextCompleter& name_completer;
 
 	function<bool()> allow_ready;
 

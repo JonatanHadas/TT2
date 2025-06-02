@@ -1,4 +1,5 @@
 #include "game_drawer.h"
+#include "upgrade_images.h"
 
 #include "../utils/utils.h"
 
@@ -26,18 +27,6 @@ static inline double angle(const Point& point){
 	
 	return RAD2DEG(atan2((float)(double)point.x, (float)(double)-point.y));
 }
-
-#define UPGRADES "upgrades/"
-
-const map<Upgrade::Type, const unique_ptr<Texture>&> upgrade_textures({
-	{ Upgrade::Type::GATLING, register_image(UPGRADES "gatling") },
-	{ Upgrade::Type::LASER, register_image(UPGRADES "laser") },
-	{ Upgrade::Type::BOMB, register_image(UPGRADES "bomb") },
-	{ Upgrade::Type::RC_MISSILE, register_image(UPGRADES "rc_missile") },
-	{ Upgrade::Type::HOMING_MISSILE, register_image(UPGRADES "homing_missile") },
-	{ Upgrade::Type::MINES, register_image(UPGRADES "mine") },
-	{ Upgrade::Type::DEATH_RAY, register_image(UPGRADES "deathray") },
-});
 
 BoardDrawer::BoardDrawer(GameView* view, const GameSettings& settings) :
 	view(view),
@@ -225,7 +214,7 @@ void BoardDrawer::draw_upgrades(SDL_Renderer* renderer){
 		
 		SDL_RenderCopyEx(
 			renderer,
-			upgrade_textures.at(upgrade->type)->get(),
+			UPGRADE_IMAGES.at(upgrade->type)->get(),
 			NULL, &upgrade_rect,
 			angle(UPGRADE_ROTATION), NULL,
 			SDL_FLIP_NONE

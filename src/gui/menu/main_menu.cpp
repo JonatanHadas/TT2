@@ -11,6 +11,7 @@ MainMenu::MainMenu(
 	KeySetManager& key_manager
 ) :
     screen_width(screen_width), screen_height(screen_height),
+    name_completer(name_completer),
     allow_ready([&](){  // Allow ready
             for(auto& keyset: players->get_keys()){
                 if(keyset.undefined()) return false;
@@ -28,14 +29,21 @@ MainMenu::MainMenu(
 	players = make_unique<PlayersMenu>(rect, name_completer, key_manager);
 	view_manager.add_view(players.get());
 
+	settings_rect.x = 0;
+	settings_rect.y = screen_height * CONNECTION_HEIGHT_RATIO;
+	settings_rect.w = screen_width - rect.w;
+	settings_rect.h = screen_height - settings_rect.y;
+	
 	rect.y = rect.x = 0;
-	rect.w = screen_width - rect.w;
-	rect.h = screen_height * CONNECTION_HEIGHT_RATIO;
+	rect.w = settings_rect.w;
+	rect.h = settings_rect.y;
 	startup = make_unique<GameStartupMenu>(rect, allow_ready);
 	view_manager.add_view(startup.get());
 }
 MainMenu::~MainMenu(){
+	settings_menu = nullptr;
 	players->detach_settings();
+    game_creator = nullptr;
 }
 
 void MainMenu::sync_display(){
@@ -44,6 +52,10 @@ void MainMenu::sync_display(){
         if(game_creator != nullptr){
             players->detach_settings();
         }
+		if(settings_menu.get() != nullptr){
+			view_manager.remove_view(settings_menu.get());
+			settings_menu = nullptr;
+		}
         
         game_creator = new_creator;
         
@@ -52,6 +64,14 @@ void MainMenu::sync_display(){
                 game_creator->get_view(),
                 game_creator->get_manipulator()
             );
+
+			settings_menu = make_unique<GameSettingsMenus>(
+				settings_rect,
+				*game_creator,
+				allow_ready,
+				name_completer
+			);
+			view_manager.add_view(settings_menu.get());
         }
     }
 }

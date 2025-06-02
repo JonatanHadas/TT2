@@ -49,7 +49,7 @@ public:
 	Msg(const string& text, const SDL_Color& color, const Font& type, SDL_Renderer* renderer);
 	void render_centered(int x, int y, Alignment a, int max_w = 0);
 	bool exists();
-    int get_width();
+    int get_width() const;
 };
 
 #endif

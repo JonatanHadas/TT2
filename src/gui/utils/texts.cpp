@@ -109,6 +109,6 @@ bool Msg::exists(){
 	return img != nullptr && img->get() != nullptr;
 }
 
-int Msg::get_width(){
+int Msg::get_width() const{
     return w;
 }

@@ -320,7 +320,7 @@ void GameSettingsManager::remove_team(int team){
 
 	remove_index(settings.team_names, team);
 	for(auto& player_team: settings.teams){
-		if(player_team >= team) player_team--;
+		if(player_team >= team && player_team > 0) player_team--;
 	}
 	
 	this->on_team_removed(team);

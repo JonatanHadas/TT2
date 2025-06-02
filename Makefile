@@ -143,7 +143,7 @@ DEPS_gui/menu/game_settings_menu = gui/menu/game_settings_menu $(DEPS_gui/utils/
 DEPS_gui/menu/key_choice_button = gui/menu/key_choice_button $(DEPS_gui/utils/subview) $(DEPS_gui/utils/texts)
 DEPS_gui/menu/player_settings = gui/menu/player_settings $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator)
 DEPS_gui/menu/players_menu = gui/menu/players_menu $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/menu/key_choice_button) $(DEPS_gui/menu/player_settings) $(DEPS_gui/controls/keyset)
-DEPS_gui/menu/main_menu = gui/menu/main_menu $(DEPS_gui/gui) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/menu/players_menu) $(DEPS_gui/menu/game_startup_menu) $(DEPS_gui/menu/game_settings_menu)
+DEPS_gui/menu/main_menu = gui/menu/main_menu $(DEPS_gui/gui) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/menu/players_menu) $(DEPS_gui/menu/game_startup_menu) $(DEPS_gui/menu/game_settings_menu) $(DEPS_gui/game/game_gui)
 
 HEADS_gui/menu/menu_font = $(DEPS_gui/menu/menu_font)
 HEADS_gui/menu/game_startup_menu = $(DEPS_gui/menu/game_startup_menu) $(DEPS_gui/game/local_game_creator) $(DEPS_gui/game_network/protocol) $(DEPS_gui/game_network/remote_game_creator) $(DEPS_gui/menu/colors) $(DEPS_gui/menu/sounds)

@@ -64,8 +64,8 @@ public:
 	const set<unique_ptr<Upgrade>>& get_upgrades() const;
     
     const vector<int>& get_scores() const;
+    bool is_over() const;
 
-	bool is_ended();
 	void advance();
 	void allow_step();
 

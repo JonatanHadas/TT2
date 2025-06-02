@@ -18,6 +18,8 @@ GameGui::~GameGui(){
 }
 
 bool GameGui::step(){
+    if(view->is_over()) return true;
+    
 	for(auto& entry: controllers){
 		entry.first->step(view->get_round(), entry.second->get_state());
 	}

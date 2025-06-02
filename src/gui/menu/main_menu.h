@@ -11,7 +11,9 @@
 #include "game_startup_menu.h"
 #include "game_settings_menu.h"
 
-class MainMenu : public Gui{
+#include "../game/game_gui.h"
+
+class MainMenu : public Gui, public GameSettingsObserver{
     int screen_width, screen_height;
     
     SDL_Rect settings_rect;
@@ -23,6 +25,9 @@ class MainMenu : public Gui{
 	unique_ptr<GameStartupMenu> startup;
 
 	shared_ptr<GameCreator> game_creator;
+    unique_ptr<CreatedGame> game;
+
+	unique_ptr<GameGui> game_gui;
 
 	TextCompleter& name_completer;
 
@@ -40,6 +45,8 @@ public:
 	bool step();
 	bool handle_event(const SDL_Event& event);
 	void draw(SDL_Renderer* renderer);
+    
+    void on_game_started();
 };
 
 #endif

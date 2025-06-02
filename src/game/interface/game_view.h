@@ -61,6 +61,7 @@ public:
 	virtual const set<unique_ptr<Upgrade>>& get_upgrades() const = 0;
     
     virtual const vector<int>& get_scores() const = 0;
+    virtual bool is_over() const = 0;
 };
 
 #endif

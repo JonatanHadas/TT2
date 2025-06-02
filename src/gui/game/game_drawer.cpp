@@ -149,8 +149,8 @@ void BoardDrawer::initialize(SDL_Renderer* renderer){
 		SDL_SetTextureBlendMode(shrapnel_texture->get(), SDL_BLENDMODE_BLEND);
 	}
 	if(tank_images.empty()){
-		for(int i = 0; i < view->get_states().size(); i++){
-			tank_images.push_back(TANK_TEXTURES[i]->get_tank_image(renderer));
+		for(int color: settings.colors){
+			tank_images.push_back(TANK_TEXTURES[color]->get_tank_image(renderer));
 		}
 	}
 }
@@ -605,13 +605,14 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
 	view(view),
 	settings(settings),
 	board_drawer(view, settings),
-    teams(settings.team_names.size()),
-    last_scores(settings.team_names.size(), 0),
-    scores(settings.team_names.size()),
+    teams(settings.get_team_num()),
+    last_scores(settings.get_team_num(), 0),
+    scores(settings.get_team_num()),
 	is_initialized(false) {
 		
-	for(int player = 0; player < settings.teams.size(); player++){
-        teams[settings.teams[player]].push_back(player);
+    auto player_teams = settings.get_teams();
+	for(int player = 0; player < player_teams.size(); player++){
+        teams[player_teams[player]].push_back(player);
     }
 }
 

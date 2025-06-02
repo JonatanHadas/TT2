@@ -44,7 +44,7 @@ void Game::new_round(){
 	}
 };
 
-bool Game::is_ended(){
+bool Game::is_over() const{
 	return ended;
 }
 

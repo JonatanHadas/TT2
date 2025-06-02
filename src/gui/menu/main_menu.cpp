@@ -50,6 +50,7 @@ void MainMenu::sync_display(){
 	auto new_creator = startup->get_creator();
     if(game_creator != new_creator){
         if(game_creator != nullptr){
+            game_creator->get_observer_hub()->remove_observer(this);
             players->detach_settings();
         }
 		if(settings_menu.get() != nullptr){
@@ -60,6 +61,8 @@ void MainMenu::sync_display(){
         game_creator = new_creator;
         
         if(game_creator != nullptr){
+            game_creator->get_observer_hub()->add_observer(this);
+            
             players->attach_settings(
                 game_creator->get_view(),
                 game_creator->get_manipulator()
@@ -74,10 +77,39 @@ void MainMenu::sync_display(){
 			view_manager.add_view(settings_menu.get());
         }
     }
+    
+    if(game != nullptr && game_gui == nullptr){
+		map<PlayerInterface*, unique_ptr<Controller>> controllers;
+		
+		vector<KeySet> keys = players->get_keys();
+		for(int i = 0; i < keys.size(); i++){
+			controllers[game->get_interfaces()[i]] = make_unique<KeyController>(keys[i]);
+		}
+        
+		game_gui = make_unique<GameGui>(
+			game->get_view(),
+			game->get_advancer(),
+			game_creator->get_view()->get_settings(),
+			std::move(controllers)
+		);
+    }
 }
 
 bool MainMenu::step(){
 	sync_display();
+    
+    if(game_gui != nullptr){
+        if(game == nullptr) return false;
+        
+        if(game_gui->step()){
+            game_gui = nullptr;
+            game = nullptr;
+        }
+        
+        return false;
+    }
+    
+    if(game_creator != nullptr) game_creator->update();
 
     view_manager.step();
 
@@ -88,15 +120,40 @@ bool MainMenu::handle_event(const SDL_Event& event){
 
     bool exit_key = event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE;
     
+    if(game_gui != nullptr){
+        if(game == nullptr) return exit_key;
+        
+        if(exit_key){
+            game_gui = nullptr;
+            game = nullptr;
+            startup->set_creator(nullptr);
+        }
+        else if(game_gui->handle_event(event)){
+            game_gui = nullptr;
+            game = nullptr;
+        }
+        return false;
+    }
+    
     if(view_manager.handle_event(event)) return false;
     
     return exit_key;
 }
 void MainMenu::draw(SDL_Renderer* renderer){
 	sync_display();
+    
+    if(game_gui != nullptr){
+        game_gui->draw(renderer);
+        return;
+    }
 
     SDL_SetRenderDrawColor(renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
     SDL_RenderClear(renderer);
     
     view_manager.draw(renderer);
+}
+
+void MainMenu::on_game_started(){
+    game = game_creator->create_game();
+    game_gui = nullptr;
 }

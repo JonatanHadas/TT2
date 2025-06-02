@@ -216,7 +216,7 @@ void BoardDrawer::draw_upgrades(SDL_Renderer* renderer){
 			renderer,
 			UPGRADE_IMAGES.at(upgrade->type)->get(),
 			NULL, &upgrade_rect,
-			angle(UPGRADE_ROTATION), NULL,
+			angle(UPGRADE_ROTATION) - 90, NULL,
 			SDL_FLIP_NONE
 		);
 	}
@@ -414,6 +414,10 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 		
 		tank_rect.w = DRAW_SCALE * CANNON_WIDTH;
 		tank_rect.h = DRAW_SCALE * CANNON_LENGTH;
+        if(tank_states[i].upgrade != nullptr && tank_states[i].upgrade->type == Upgrade::Type::MINES){
+            tank_rect.w = tank_rect.h = 2 * DRAW_SCALE * MINE_SIZE;
+        }
+        
 		tank_rect.x = draw_x - tank_rect.w / 2;
 		tank_rect.y = draw_y - tank_rect.h / 2;
 

@@ -102,6 +102,7 @@ bool MainMenu::step(){
         if(game == nullptr) return false;
         
         if(game_gui->step()){
+            score_board = game_gui->get_score_board();
             game_gui = nullptr;
             game = nullptr;
         }
@@ -110,6 +111,12 @@ bool MainMenu::step(){
     }
     
     if(game_creator != nullptr) game_creator->update();
+    
+    if(score_board != nullptr){
+        if(score_board->step()) score_board = nullptr;
+        
+        return false;
+    }
 
     view_manager.step();
 
@@ -129,9 +136,14 @@ bool MainMenu::handle_event(const SDL_Event& event){
             startup->set_creator(nullptr);
         }
         else if(game_gui->handle_event(event)){
+            score_board = game_gui->get_score_board();
             game_gui = nullptr;
             game = nullptr;
         }
+        return false;
+    }
+    if(score_board != nullptr){
+        if(score_board->handle_event(event)) score_board = nullptr;
         return false;
     }
     
@@ -144,6 +156,10 @@ void MainMenu::draw(SDL_Renderer* renderer){
     
     if(game_gui != nullptr){
         game_gui->draw(renderer);
+        return;
+    }
+    if(score_board != nullptr){
+        score_board->draw(renderer);
         return;
     }
 

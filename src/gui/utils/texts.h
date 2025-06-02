@@ -47,7 +47,7 @@ class Msg{
 	int w,h;
 public:
 	Msg(const string& text, const SDL_Color& color, const Font& type, SDL_Renderer* renderer);
-	void render_centered(int x, int y, Alignment a, int max_w = 0);
+	void render_centered(int x, int y, Alignment a, int max_w = 0) const;
 	bool exists();
     int get_width() const;
 };

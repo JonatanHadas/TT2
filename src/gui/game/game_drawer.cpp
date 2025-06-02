@@ -616,7 +616,7 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
     }
 }
 
-auto& SCORE_FONT = register_font(40);
+static const auto& SCORE_FONT = register_font(40);
 
 void GameDrawer::init(SDL_Renderer* renderer){
 	if(!is_initialized){

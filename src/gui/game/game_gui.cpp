@@ -49,3 +49,8 @@ bool GameGui::handle_event(const SDL_Event& event){
 void GameGui::draw(SDL_Renderer* renderer){
 	drawer.draw(renderer);
 }
+
+unique_ptr<ScoreBoard> GameGui::get_score_board(){
+	if(!view->is_over()) return nullptr;
+	return make_unique<ScoreBoard>(settings, view);
+}

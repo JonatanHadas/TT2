@@ -78,7 +78,7 @@ Msg::Msg(const string& text, const SDL_Color& color, const Font& font, SDL_Rende
     }
 }
 
-void Msg::render_centered(int x, int y, Alignment alignment, int max_w){
+void Msg::render_centered(int x, int y, Alignment alignment, int max_w) const{
 	SDL_Rect dst;
     
     if(max_w > 0 && max_w < w){

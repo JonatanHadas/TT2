@@ -28,6 +28,7 @@ class MainMenu : public Gui, public GameSettingsObserver{
     unique_ptr<CreatedGame> game;
 
 	unique_ptr<GameGui> game_gui;
+    unique_ptr<ScoreBoard> score_board;
 
 	TextCompleter& name_completer;
 

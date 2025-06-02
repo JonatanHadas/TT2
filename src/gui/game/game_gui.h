@@ -11,6 +11,7 @@
 #include "../controls/controller.h"
 
 #include "game_drawer.h"
+#include "score_board.h"
 
 #include <memory>
 #include <map>
@@ -45,6 +46,8 @@ public:
 	bool step();
 	bool handle_event(const SDL_Event& event);
 	void draw(SDL_Renderer* renderer);
+    
+    unique_ptr<ScoreBoard> get_score_board();
 };
 
 #endif

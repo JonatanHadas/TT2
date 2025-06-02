@@ -67,6 +67,8 @@ class GameDrawer{
     
     unique_ptr<Font> score_font;
     vector<vector<int>> teams;
+    vector<Msg> team_names;
+    vector<vector<Msg>> names;
     vector<int> last_scores;
     vector<unique_ptr<Msg>> scores;
 

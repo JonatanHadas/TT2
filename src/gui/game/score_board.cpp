@@ -60,7 +60,7 @@ ScoreBoard::ScoreBoard(const GameSettings& settings, GameView* view) :
 	start(true),
 	timer(MIN_TIME) {}
 	
-string default_name(const char* type, int index){
+static string default_name(const char* type, int index){
 	char name[50];
 	snprintf(name, 50, "%s-%d", type, index);
 	return name;

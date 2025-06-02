@@ -416,6 +416,7 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 		tank_rect.h = DRAW_SCALE * CANNON_LENGTH;
 		tank_rect.x = draw_x - tank_rect.w / 2;
 		tank_rect.y = draw_y - tank_rect.h / 2;
+
 		SDL_RenderCopyEx(
 			renderer,
 			get_cannon_image(tank_states[i].upgrade, tank_images[i]).get(),
@@ -608,6 +609,7 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
     teams(settings.get_team_num()),
     last_scores(settings.get_team_num(), 0),
     scores(settings.get_team_num()),
+    names(settings.get_team_num()),
 	is_initialized(false) {
 		
     auto player_teams = settings.get_teams();
@@ -616,7 +618,14 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
     }
 }
 
+static string default_name(const char* type, int index){
+	char name[50];
+	snprintf(name, 50, "%s-%d", type, index);
+	return name;
+}
+
 static const auto& SCORE_FONT = register_font(40);
+static const auto& NAME_FONT = register_font(25);
 
 void GameDrawer::init(SDL_Renderer* renderer){
 	if(!is_initialized){
@@ -624,7 +633,27 @@ void GameDrawer::init(SDL_Renderer* renderer){
 
 		SDL_RenderSetLogicalSize(renderer, screen_width, screen_height);
         
-        score_font = make_unique<Font>(*SCORE_FONT, screen_height * 0.05); 
+        score_font = make_unique<Font>(*SCORE_FONT, screen_height * 0.05);
+        
+        Font name_font(*NAME_FONT, screen_height * 0.03);
+        if(settings.using_teams){
+            for(int team; team < settings.get_team_num(); team++){
+                team_names.push_back(Msg(
+                    settings.team_names[team].size() > 0 ? settings.team_names[team] : default_name("team", team),
+                    text_color, name_font,
+                    renderer
+                ));
+            }
+        }
+        for(int team = 0; team < teams.size(); team++){
+            for(int player: teams[team]){
+                names[team].push_back(Msg(
+                    settings.names[player].size() > 0 ? settings.names[player] : default_name("player", player),
+                    text_color, name_font,
+                    renderer
+                ));
+            }
+        }
 
 		is_initialized = true;		
 	}
@@ -643,10 +672,10 @@ void GameDrawer::draw(SDL_Renderer* renderer){
 	
     rescale(
         (board_rect.w = w), (board_rect.h = h),
-        screen_width * 0.9, screen_height * 0.8
+        screen_width * 0.9, screen_height * 0.75
     );
 	board_rect.x = (screen_width - board_rect.w) / 2;
-	board_rect.y = (screen_height * 0.9 - board_rect.h) / 2;
+	board_rect.y = (screen_height * 0.85 - board_rect.h) / 2;
 	
     SDL_RenderCopy(renderer, board_drawer.get_texture().get(), NULL, &board_rect);
     
@@ -655,27 +684,37 @@ void GameDrawer::draw(SDL_Renderer* renderer){
         (player_rect.w = 100), (player_rect.h = 55),
         screen_width, screen_height * 0.04
     );
-    int score_y = screen_height * 0.95;
+    int score_y = screen_height * 0.93;
+    int name_y = screen_height * 0.97;
+    int name_dy = screen_height * 0.04;
     int team_width = screen_width * 0.7 / teams.size();
     
     for(int team = 0; team < teams.size(); team++){
         int score_x = (team + 0.5) * screen_width / teams.size();
         
+        if(scores[team] == nullptr || view->get_scores()[team] != last_scores[team]){
+            scores[team] = make_unique<Msg>(to_string(view->get_scores()[team]), text_color, *score_font, renderer);
+        }
+        scores[team]->render_centered(score_x, score_y, Alignment::CENTER);
+
+        if(team_names.size() > 0) team_names[team].render_centered(score_x, name_y, Alignment::CENTER);
+
         for(int i = 0; i < teams[team].size(); i++){
             double x = (1 + 2. * i - teams[team].size()) / (2. * teams[team].size());
-            player_rect.x = score_x + team_width * x - player_rect.w / 2;
-            player_rect.y = score_y - screen_height * 0.05 * (1 - 4*x*x) - player_rect.h / 2;
+            player_rect.x = score_x + team_width * x;
+            player_rect.y = score_y - screen_height * 0.1 * (1 - 3*x*x);
+            if(names[team].size() > 0){
+                names[team][i].render_centered(player_rect.x, player_rect.y + name_dy, Alignment::CENTER);
+            }
+            
+            player_rect.x -= player_rect.w / 2;
+            player_rect.y -= player_rect.h / 2;
             
             SDL_RenderCopy(
                 renderer,
                 board_drawer.get_tank_image(teams[team][i]).icon.get(),
                 NULL, &player_rect
             );
-            
-            if(scores[team] == nullptr || view->get_scores()[team] != last_scores[team]){
-                scores[team] = make_unique<Msg>(to_string(view->get_scores()[team]), text_color, *score_font, renderer);
-            }
-            scores[team]->render_centered(score_x, score_y, Alignment::CENTER);
         }
     }
 }

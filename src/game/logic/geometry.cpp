@@ -185,16 +185,16 @@ bool polygon_moving_circle_collision(
 ) {
 	
 	Number max_fraction = 1, min_fraction = 0;
-	
+
 	for(int i = 0; i < polygon.size(); i++){
 		Point edge = polygon[(i + 1) % polygon.size()] - polygon[i];
 		normalize(edge);
 		
 		auto slope = cross(velocity, edge);
 		auto intersect = (radius - cross(position - polygon[i], edge));
-		
+
 		if(slope == 0){
-			if(intersect > 0) min_fraction = max_fraction + 1;
+			if(intersect < 0) min_fraction = max_fraction + 1;
 		}
 		else{
 			auto candidate = intersect / slope;

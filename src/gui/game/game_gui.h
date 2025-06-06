@@ -7,6 +7,7 @@
 #include "../../game/interface/game_view.h"
 #include "../../game/interface/game_advancer.h"
 #include "../../game/interface/player_interface.h"
+#include "../../game/interface/game_event_listener_hub.h"
 
 #include "../controls/controller.h"
 
@@ -18,19 +19,44 @@
 
 using namespace std;
 
+class GameSoundManager : public GameEventListenerHub{
+public:
+    ~GameSoundManager();
+
+    void player_died(int player);
+    
+    void upgrade_spawned();
+    void upgrade_taken();
+    
+    void shot_fired(ShotDetails::Type type);
+    void shot_deflected(ShotDetails::Type type);
+
+    void missile_deflected();
+
+    void death_ray_loading();
+    void death_ray_fired();
+    
+    void mine_placed();
+    void mine_activated();
+    void explosion();
+};
+
 class GameGui : public Gui{
 	const GameSettings settings;
 	
 	GameDrawer drawer;
+    GameSoundManager sounds;
 
 	GameView* view;
 	GameAdvancer* advancer;
 	map<PlayerInterface*, unique_ptr<Controller>> controllers;
+    GameEventListenerHub* listener_hub;
 
 public:
 	GameGui(
 		GameView* view,
 		GameAdvancer* advancer,
+        GameEventListenerHub* listener_hub,
 		const GameSettings& settings,
 		map<PlayerInterface*, unique_ptr<Controller>>&& controllers
 	);

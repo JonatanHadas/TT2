@@ -30,6 +30,10 @@ GameAdvancer* LocalGame::get_advancer(){
 	return &game;
 }
 
+GameEventListenerHub* LocalGame::get_listener_hub(){
+    return &game;
+}
+
 LocalGameCreator::LocalGameCreator() :
 	manager(DEFAULT_SETTINGS){
 

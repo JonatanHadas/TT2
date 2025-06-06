@@ -8,6 +8,7 @@
 #include "../interface/game_view.h"
 #include "../interface/player_interface.h"
 #include "../interface/game_advancer.h"
+#include "../interface/game_event_listener_hub.h"
 
 #include <vector>
 #include <memory>
@@ -19,6 +20,7 @@ public:
 	virtual GameView* get_view() = 0;
 	virtual const vector<PlayerInterface*>& get_interfaces() const = 0;
 	virtual GameAdvancer* get_advancer() = 0;
+    virtual GameEventListenerHub* get_listener_hub() = 0;
 };
 
 class GameCreator{

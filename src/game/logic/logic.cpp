@@ -274,7 +274,7 @@ int advance_shot(
 	return tank_collision;
 }
 
-void advance_missile(
+bool advance_missile(
 	MissileDetails& missile,
 	int turn_direction,
 	const Maze& maze
@@ -295,6 +295,7 @@ void advance_missile(
 		MISSILE_WIDTH, MISSILE_LENGTH
 	);
 
+    bool collided = false;
 	for(const auto& wall: get_maze_polygons(missile.position.x, missile.position.y, maze)){
 		Collision collision = {
 			.position = { .x = 0, .y = 0 },
@@ -302,10 +303,12 @@ void advance_missile(
 			.depth = 0
 		};
 		if(polygon_collision(rect, wall, collision)){
+            collided = true;
 			if(collision.normal.x * missile.direction.x > 0) missile.direction.x = -missile.direction.x;
 			if(collision.normal.y * missile.direction.y > 0) missile.direction.y = -missile.direction.y;
 		}
 	}
+    return collided;
 }
 bool check_missile_tank_collision(
 	const MissileDetails& missile,

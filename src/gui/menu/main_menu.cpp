@@ -89,6 +89,7 @@ void MainMenu::sync_display(){
 		game_gui = make_unique<GameGui>(
 			game->get_view(),
 			game->get_advancer(),
+            game->get_listener_hub(),
 			game_creator->get_view()->get_settings(),
 			std::move(controllers)
 		);

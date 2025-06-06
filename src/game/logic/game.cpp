@@ -189,6 +189,7 @@ const int ROUND_END_TIMER = 120;
 
 void Game::kill_tank(int index){
 	tanks[index].kill();
+    player_died(index);
 
 	vector<bool> team_alive(score.size(), false);
 	int team_count = 0;
@@ -254,6 +255,7 @@ const MazeMap& Round::get_maze_map() const{
 
 int Round::add_shot(unique_ptr<Shot>&& shot){
 	int shot_id = next_id++;
+    game.shot_fired(shot->get_state().type);
 	shots.insert({shot_id, move(shot)});
 	return shot_id;
 }
@@ -290,6 +292,7 @@ const map<int, unique_ptr<Missile>>& Round::get_missiles() const{
 
 int Round::add_mine(unique_ptr<Mine>&& mine){
 	int mine_id = next_id++;
+    game.mine_placed();
 	mines.insert({mine_id, move(mine)});
 	return mine_id;
 }
@@ -306,8 +309,12 @@ const map<int, unique_ptr<Mine>>& Round::get_mines() const{
 	return mines;
 }
 
+void Round::load_death_ray() const{
+    game.death_ray_loading();
+}
 int Round::add_death_ray(unique_ptr<DeathRay>&& death_ray){
 	int death_ray_id = next_id++;
+    game.death_ray_fired();
 	death_rays.insert({death_ray_id, move(death_ray)});
 	return death_ray_id;
 }
@@ -331,6 +338,8 @@ const Number MIN_EXPLOSION_RANGE = 4;
 const int EXPLOSION_SHRAPNEL_COUNT = 100;
 
 void Round::explode(const Point& source){
+    game.explosion();
+
 	vector<ShrapnelDetails> new_shrapnels;
 	for(int i = 0; i < EXPLOSION_SHRAPNEL_COUNT; i++){
 		new_shrapnels.push_back(ShrapnelDetails(
@@ -368,6 +377,7 @@ void Round::create_upgrade(){
 		x, y,
 		allowed_upgrades[rand_range(0, allowed_upgrades.size())]
 	));
+    game.upgrade_spawned();
 }
 
 void Round::step(){
@@ -375,9 +385,9 @@ void Round::step(){
 		remove_shot(shot_id);
 	}
 	removed_shots.clear();
-	for(const auto& shot_entry: shots){
-		if(shot_entry.second->advance(game)){
-			removed_shots.insert(shot_entry.first);
+	for(const auto& [id, shot]: shots){
+		if(shot->advance(game)){
+			removed_shots.insert(id);
 		}
 	}
 
@@ -385,16 +395,16 @@ void Round::step(){
 		remove_missile(missile_id);
 	}
 	removed_missiles.clear();
-	for(const auto& missile_entry: missiles){
-		if(missile_entry.second->advance(game)){
-			removed_missiles.insert(missile_entry.first);
+	for(const auto& [id, missile]: missiles){
+		if(missile->advance(game)){
+			removed_missiles.insert(id);
 		}
 	}
 	
 	vector<int> removed_mines;
-	for(const auto& mine_entry: mines){
-		if(mine_entry.second->step(game.get_states())){
-			removed_mines.push_back(mine_entry.first);
+	for(const auto& [id, mine]: mines){
+		if(mine->step(game.get_states(), game)){
+			removed_mines.push_back(id);
 		}
 	}
 	for(int mine_id: removed_mines){
@@ -432,6 +442,7 @@ void Round::step(){
 			if(check_upgrade_collision(tanks[i].state, *upgrade)){
 				game.upgrade_tank(i, upgrade->type);
 				upgrades.erase(upgrade);
+                game.upgrade_taken();
 				break;
 			}
 		}
@@ -783,6 +794,7 @@ bool DeathRayManager::step(
 			if(owner_state.key_state.shoot && !previous_keys.shoot){
 				state.state = 1;
 				state.timer = DEATH_RAY_LOAD_TIME;
+                round.load_death_ray();
 			}
 			break;
 		case 1:
@@ -909,7 +921,7 @@ bool Projectile::advance(Game& game){
 	vector<const TankState*> tanks;
 	for(const auto& tank: game.get_states()) tanks.push_back(&tank.state);
 
-	bool finished = step(game.get_maze(), tanks, killed_tanks);
+	bool finished = step(game.get_maze(), tanks, game, killed_tanks);
 
 	for(int tank: killed_tanks){
 		game.kill_tank(tank);
@@ -922,11 +934,15 @@ Shot::Shot(ShotDetails&& details) : state(move(details)), ignored_tank(state.own
 
 bool Shot::step(
 	const Maze& maze, const vector<const TankState*>& tanks,
+    GameEventListener& event_listener,
 	vector<int>& killed_tanks
 ){
 	path.clear();
 
 	int tank_hit = advance_shot(state, maze, tanks, ignored_tank, path);
+    if(path.size() > 1){
+        event_listener.shot_deflected(state.type);
+    }
 	if(tank_hit >= 0){
 		killed_tanks.push_back(tank_hit);
 		return true;
@@ -952,6 +968,7 @@ Shrapnel::Shrapnel(const ShrapnelDetails& details, const Maze& maze) :
 
 bool Shrapnel::step(
 	const Maze& maze, const vector<const TankState*>& tanks,
+    GameEventListener& event_listener,
 	vector<int>& killed_tanks
 ) {
 	auto start_fraction = get_shrapnel_way(state.timer++);
@@ -1023,9 +1040,12 @@ Missile::Missile(MissileDetails&& details, unique_ptr<MissileController>&& contr
 
 bool Missile::step(
 	const Maze& maze, const vector<const TankState*>& tanks,
+    GameEventListener& event_listener,
 	vector<int>& killed_tanks
 ){
-	advance_missile(state, controller->get_turn_direction(), maze);
+	if(advance_missile(state, controller->get_turn_direction(), maze)){
+        event_listener.missile_deflected();
+    }
 	
 	for(int i = 0; i < tanks.size(); i++){
 		if(check_missile_tank_collision(state, *tanks[i])){
@@ -1062,7 +1082,7 @@ Mine::Mine(MineDetails&& details) :
 
 }
 
-bool Mine::step(const vector<TankCompleteState>& tanks){
+bool Mine::step(const vector<TankCompleteState>& tanks, GameEventListener& event_listener){
 	if(timer == 0){
 		if(started) return true;
 		started = true;
@@ -1079,7 +1099,10 @@ bool Mine::step(const vector<TankCompleteState>& tanks){
 			pressed = true;
 		}
 	}
-	if(!pressed && previously_pressed) timer = MINE_TIME;
+	if(!pressed && previously_pressed) {
+        timer = MINE_TIME;
+        event_listener.mine_activated();
+    }
 	
 	return false;
 }
@@ -1102,6 +1125,7 @@ DeathRay::DeathRay(DeathRayPath&& path) : path(path), timer(DEATH_RAY_TTL) {}
 
 bool DeathRay::step(
 	const Maze& maze, const vector<const TankState*>& tanks,
+    GameEventListener& event_listener,
 	vector<int>& killed_tanks
 ){
 	timer--;

@@ -18,6 +18,7 @@ public:
 	GameView* get_view();
 	const vector<PlayerInterface*>& get_interfaces() const;
 	GameAdvancer* get_advancer();
+    GameEventListenerHub* get_listener_hub();
 };
 
 class LocalGameCreator : public GameCreator {

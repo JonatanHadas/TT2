@@ -1,8 +1,77 @@
 #include "game_gui.h"
 
+#include "../utils/sounds.h"
+
+const auto& EXPLOSION_SOUND = register_sound("explosion", 1.0);
+const auto& SMALL_EXPLOSION_SOUND = register_sound("explosion_small", 1.0);
+
+const auto& COLLISION_SOUND = register_sound("collision", 0.25);
+
+const auto& LASER_SOUND = register_sound("laser", 1.0);
+const auto& DEATH_RAY_LOAD_SOUND = register_sound("rayload", 1.0);
+const auto& DEATH_RAY_FIRE_SOUND = register_sound("raygun", 1.0);
+
+const auto& MINE_ON_SOUND = register_sound("on", 1.0);
+const auto& MINE_OFF_SOUND = register_sound("off", 1.0);
+
+const auto& UPGRADE_SPAWN_SOUND = register_sound("pop_up", 0.01);
+const auto& UPGRADE_TAKE_SOUND = register_sound("take", 1.0);
+
+GameSoundManager::~GameSoundManager(){
+    Sound::silence_all();
+}
+
+void GameSoundManager::player_died(int player){
+    EXPLOSION_SOUND->play();
+}
+
+void GameSoundManager::upgrade_spawned(){
+    UPGRADE_SPAWN_SOUND->play();
+}
+void GameSoundManager::upgrade_taken(){
+    UPGRADE_TAKE_SOUND->play();
+}
+
+void GameSoundManager::shot_fired(ShotDetails::Type type){
+    switch(type){
+    case ShotDetails::Type::LASER:
+        LASER_SOUND->play();
+        break;
+    }
+}
+void GameSoundManager::shot_deflected(ShotDetails::Type type){
+    switch(type){
+    case ShotDetails::Type::ROUND:
+        COLLISION_SOUND->play();
+        break;
+    }    
+}
+
+void GameSoundManager::missile_deflected(){
+    COLLISION_SOUND->play();
+}
+
+void GameSoundManager::death_ray_loading(){
+    DEATH_RAY_LOAD_SOUND->play();
+}
+void GameSoundManager::death_ray_fired(){
+    DEATH_RAY_FIRE_SOUND->play();
+}
+
+void GameSoundManager::mine_placed(){
+    MINE_ON_SOUND->play();
+}
+void GameSoundManager::mine_activated(){
+    MINE_OFF_SOUND->play();
+}
+void GameSoundManager::explosion(){
+    SMALL_EXPLOSION_SOUND->play();
+}
+
 GameGui::GameGui(
 	GameView* view,
 	GameAdvancer* advancer,
+    GameEventListenerHub* listener_hub,
 	const GameSettings& settings,
 	map<PlayerInterface*, unique_ptr<Controller>>&& controllers
 ) :
@@ -10,11 +79,14 @@ GameGui::GameGui(
 	drawer(view, this->settings),
 	view(view),
 	advancer(advancer),
+    listener_hub(listener_hub),
 	controllers(move(controllers)) {
 
+    listener_hub->add_listener(&sounds);
 }
 
 GameGui::~GameGui(){
+    listener_hub->remove_listener(&sounds);
 }
 
 bool GameGui::step(){

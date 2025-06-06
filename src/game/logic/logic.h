@@ -15,7 +15,7 @@ int advance_shot(
 	vector<TimePoint>& collisions
 );
 
-void advance_missile(
+bool advance_missile(
 	MissileDetails& missile,
 	int turn_direction,
 	const Maze& maze

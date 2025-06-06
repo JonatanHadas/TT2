@@ -16,6 +16,7 @@
 #include "../interface/game_advancer.h"
 #include "../interface/player_interface.h"
 #include "../interface/game_observer_hub.h"
+#include "../interface/game_event_listener_hub.h"
 
 class Game;
 class Tank;
@@ -24,7 +25,7 @@ class Round;
 class WeaponManager;
 class RemoteMissileController;
 
-class Game : public GameView, public GameAdvancer, public GameObserverHub {
+class Game : public GameView, public GameAdvancer, public GameObserverHub, public GameEventListenerHub {
 	const MazeGeneration maze_generation;
 	const ScoreSettings score_settings;
 	const vector<Upgrade::Type> allowed_upgrades;
@@ -251,6 +252,7 @@ class Projectile{
 protected:
 	virtual bool step(
 		const Maze& maze, const vector<const TankState*>& tanks,
+        GameEventListener& event_listener,
 		vector<int>& killed_tanks
 	) = 0;
 public:
@@ -264,6 +266,7 @@ class Shot : public Projectile{
 protected:
 	bool step(
 		const Maze& maze, const vector<const TankState*>& tanks,
+        GameEventListener& event_listener,
 		vector<int>& killed_tanks
 	);
 public:
@@ -278,6 +281,7 @@ class Shrapnel : public Projectile{
 protected:
 	bool step(
 		const Maze& maze, const vector<const TankState*>& tanks,
+        GameEventListener& event_listener,
 		vector<int>& killed_tanks
 	);
 public:
@@ -325,6 +329,7 @@ class Missile : public Projectile{
 protected:
 	bool step(
 		const Maze& maze, const vector<const TankState*>& tanks,
+        GameEventListener& event_listener,
 		vector<int>& killed_tanks
 	);
 public:
@@ -341,7 +346,7 @@ class Mine{
 public:
 	Mine(MineDetails&& details);
 	
-	bool step(const vector<TankCompleteState>& tanks);
+	bool step(const vector<TankCompleteState>& tanks, GameEventListener& event_listener);
 	
 	const MineDetails& get_details() const;
 	MineState get_state() const;
@@ -353,6 +358,7 @@ class DeathRay : public Projectile{
 protected:
 	bool step(
 		const Maze& maze, const vector<const TankState*>& tanks,
+        GameEventListener& event_listener,
 		vector<int>& killed_tanks
 	);
 public:
@@ -402,6 +408,7 @@ public:
 	int add_mine(unique_ptr<Mine>&& mine);
 	Mine* get_mine(int mine_id) const;
 
+    void load_death_ray() const;
 	int add_death_ray(unique_ptr<DeathRay>&& death_ray);
 	void remove_death_ray(int death_ray_id);
 	DeathRay* get_death_ray(int death_ray_id) const;

@@ -63,6 +63,7 @@ const Texture& get_cannon_image(const TankUpgradeState* upgrade, const TankImage
 		return image.laser_gun;
 	case Upgrade::Type::BOMB:
 		return image.thick_cannon;
+    case Upgrade::Type::HOMING_MISSILE:
 	case Upgrade::Type::RC_MISSILE:
 		return image.launcher;
 	case Upgrade::Type::MINES:
@@ -431,6 +432,7 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 		
 		if(tank_states[i].upgrade != nullptr){
 			switch(tank_states[i].upgrade->type){
+            case Upgrade::Type::HOMING_MISSILE:
 			case Upgrade::Type::RC_MISSILE:
 				if(tank_states[i].upgrade->state) break;
 				tank_rect.w = DRAW_SCALE * MISSILE_WIDTH;

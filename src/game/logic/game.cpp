@@ -232,8 +232,8 @@ void Game::upgrade_tank(int index, Upgrade::Type type){
 	tanks[index].set_upgrade(type);
 }
 
-const int MAX_UPGRADE_TIME = 120;
-const int MIN_UPGRADE_TIME = 60;
+const int MAX_UPGRADE_TIME = 1200;
+const int MIN_UPGRADE_TIME = 600;
 
 Round::Round(Game& game, MazeGeneration maze_generation, const vector<Upgrade::Type>& allowed_upgrades) :
 	game(game),

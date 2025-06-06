@@ -240,12 +240,12 @@ bool polygon_moving_circle_collision(
 	
 	fraction = min_fraction;
 	bool collision = max_fraction > min_fraction;
-	
+
 	for(const auto& vertex: polygon){
 		Point relative_position = position - vertex;
 		Number slope = dot(relative_position, velocity);
 		Number curve = dot(velocity, velocity);
-		Number discriminant = slope.square() - curve * (dot(relative_position, relative_position) - radius.square());
+        Number distance = (dot(relative_position, relative_position) - radius.square());
 
 		if((double)radius >= length(relative_position)){
 			fraction = 0;
@@ -254,21 +254,28 @@ bool polygon_moving_circle_collision(
 			normalize(normal);
 			break;  // Already inside
 		}
-		if(curve + radius < dot(relative_position, relative_position)){
+		if(sqrt((double)curve) + (double)radius < length(relative_position)){
 			continue;  // To far
 		}
 		if(slope >= 0){
 			continue;  // Going away
 		}
 		if(curve == 0) continue;
-		
+
+        Number scale = cbrt(((double)curve) * ((double)slope) * ((double)distance));
+        curve /= scale;
+        distance /= scale;
+        slope /= scale;
+
+		Number discriminant = slope.square() - curve * distance;
+
 		if(discriminant < 0){
 			continue;
 		}
 		
 		Number lower = (-slope - sqrt((double)discriminant)) / curve;
 		Number upper = (-slope + sqrt((double)discriminant)) / curve;
-		
+
 		if(lower < 0) lower = 0;
 		if(upper > 0 && lower < (collision ? fraction : Number(1))){
 			fraction = lower;

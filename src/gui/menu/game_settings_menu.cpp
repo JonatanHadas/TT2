@@ -1,6 +1,6 @@
 #include "game_settings_menu.h"
 
-#include "menu_font.h"
+#include "menu_common.h"
 
 #include "../utils/colors.h"
 #include "../utils/images.h"
@@ -33,7 +33,7 @@ ScoringMethodMenu::ScoringMethodMenu(
 	view(view), manipulator(manipulator) {}
 
 void ScoringMethodMenu::on_set(int option){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->set_scoring_method((ScoringMethod)option);
 }
 
@@ -59,7 +59,7 @@ WinCriterionMenu::WinCriterionMenu(
 	view(view), manipulator(manipulator) {}
 
 void WinCriterionMenu::on_set(int option){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->set_win_criterion((WinCriterion)option);
 }
 
@@ -84,7 +84,7 @@ WinAmountButton::WinAmountButton(
 	view(view), manipulator(manipulator) {}
 
 void WinAmountButton::on_set(int num){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->set_win_amount(num);
 }
 
@@ -106,7 +106,7 @@ TieBreakButton::TieBreakButton(
 	view(view), manipulator(manipulator) {}
 
 void TieBreakButton::on_set(int num){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->set_tie_break(num);
 }
 
@@ -149,7 +149,7 @@ void UpgradeButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void UpgradeButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->set_allowed_upgrade(upgrade, !view->get_settings().allowed_upgrades.count(upgrade));
 }
 
@@ -396,7 +396,7 @@ void TeamChangeButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void TeamChangeButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	view.set_team(view.get_team() + increment);
 }
 
@@ -661,13 +661,13 @@ void TeamNameBox::draw_back(SDL_Renderer* renderer, bool typing){
 }
 
 void TeamNameBox::on_set(const string& text){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	view.set_name(text);
 	add_last_as_suggestion();
 }
 
 void TeamNameBox::on_active(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 }
 
 string TeamNameBox::get_default_text(){
@@ -708,7 +708,7 @@ void TeamRemoveButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void TeamRemoveButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	view.remove();
 }
 
@@ -839,7 +839,7 @@ void TeamsButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void TeamsButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->set_teams(!view->get_settings().using_teams);
 }
 
@@ -875,7 +875,7 @@ void TeamAddButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void TeamAddButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	manipulator->add_team();
 }
 
@@ -1109,7 +1109,7 @@ vector<TabView::ViewDescriptor> GameSettingsMenus::init_subviews(const SDL_Rect&
 }
 
 void GameSettingsMenus::on_changed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 }
 
 void GameSettingsMenus::draw_button_back(SDL_Renderer* renderer, const SubView& view, TabView::State state){

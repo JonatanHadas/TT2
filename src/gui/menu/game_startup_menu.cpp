@@ -1,10 +1,13 @@
 #include "game_startup_menu.h"
 
-#include "menu_font.h"
+#include "menu_common.h"
 
 #include "../../game/setup/local_game_creator.h"
 
 #include "../utils/colors.h"
+
+const auto& DING_LOW = register_sound("ding_low", 0.05);
+const auto& DING_HIGH = register_sound("ding_high", 0.05);
 
 SimpleButton::SimpleButton(const SDL_Rect& rect, string text, const Font& font) : Button(rect, false),
     text(text), font(font) {}
@@ -39,7 +42,7 @@ LocalGameButton::LocalGameButton(const SDL_Rect& rect, const Font& font, GameSta
 	SimpleButton(rect, "Create Game", font), menu(menu) {}
 
 void LocalGameButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	menu.set_creator(make_shared<LocalGameCreator>());
 }
 
@@ -47,7 +50,7 @@ LeaveGameButton::LeaveGameButton(const SDL_Rect& rect, const Font& font, GameSta
 	SimpleButton(rect, "Leave", font), menu(menu) {}
 
 void LeaveGameButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	menu.set_creator(nullptr);
 }
 
@@ -112,7 +115,7 @@ void StartButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void StartButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	if(view->am_i_host()){
 		if(view->get_settings().teams.size() == view->get_ready().size()) manipulator->start_countdown();
 	}
@@ -226,17 +229,17 @@ void GameStartupMenu::step(){
 		countdown = -1;
 	}
 	else if(countdown == -1){
-//		play(Sound::DING_LOW);
+		DING_LOW->play();
 		countdown = SECOND_LENGTH * COUNTDOWN_LENGTH - 1;
 	}
 	else if(countdown > 0){
 		if(countdown % SECOND_LENGTH == 0){
-//			play(Sound::DING_LOW);
+			DING_LOW->play();
 		}
 		countdown--;
 	}
 	else{
-//		play(Sound::DING_HIGH);
+		DING_HIGH->play();
 		game_creator->get_manipulator()->start_game();
 	}
 	

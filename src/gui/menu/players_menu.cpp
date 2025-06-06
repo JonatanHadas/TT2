@@ -1,6 +1,6 @@
 #include "players_menu.h"
 
-#include "menu_font.h"
+#include "menu_common.h"
 
 #include "../utils/colors.h"
 #include "../utils/utils.h"
@@ -42,7 +42,7 @@ void PlayerRemoveButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void PlayerRemoveButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	player.remove();
 }
 
@@ -65,13 +65,13 @@ void PlayerNameBox::draw_back(SDL_Renderer* renderer, bool typing){
 }
 
 void PlayerNameBox::on_set(const string& text){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	player.set_name(text);
 	add_last_as_suggestion();
 }
 
 void PlayerNameBox::on_active(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 }
 
 string PlayerNameBox::get_default_text(){
@@ -96,7 +96,7 @@ PlayerKeyButton::PlayerKeyButton(
 	player(player) {}
 
 bool PlayerKeyButton::on_set(SDL_Scancode key){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	KeySet keys = player.get_keys();
 	key_choice(keys) = key;
 	player.set_keys(keys);
@@ -104,7 +104,7 @@ bool PlayerKeyButton::on_set(SDL_Scancode key){
 }
 
 void PlayerKeyButton::on_active(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 }
 
 void PlayerKeyButton::draw_back(SDL_Renderer* renderer, bool active, bool empty){
@@ -141,7 +141,7 @@ void PlayerColorButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void PlayerColorButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	player.set_color_menu_open(true);
 }
 
@@ -180,7 +180,7 @@ void ColorButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void ColorButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	player.set_color(color);
 }
 
@@ -445,7 +445,7 @@ void PlayerAddButton::draw_inactive(SDL_Renderer* renderer){
 }
 
 void PlayerAddButton::on_pressed(){
-//	play(Sound::CLICK);
+	CLICK_SOUND->play();
 	owner.add_player();
 }
 

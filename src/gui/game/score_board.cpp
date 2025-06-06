@@ -1,11 +1,14 @@
 #include "score_board.h"
 
 #include "../utils/colors.h"
+#include "../utils/sounds.h"
 #include "../game/tank_images.h"
 
 #include <algorithm>
 
 #define MIN_TIME 60
+
+const auto& GAME_END_SOUND = register_sound("game_end", 1.0);
 
 Texture get_tank_icon(SDL_Renderer* renderer, int color){
     return move(TANK_TEXTURES[color]->get_tank_image(renderer).icon);
@@ -151,7 +154,7 @@ void ScoreBoard::init(SDL_Renderer* renderer){
 
 bool ScoreBoard::step(){
 	if(start){
-//		play(Sound::GAME_END);
+		GAME_END_SOUND->play();
 		start = false;
 	}
 	if(timer) timer--;

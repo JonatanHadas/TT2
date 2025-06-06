@@ -2,8 +2,10 @@
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
+#include <SDL_mixer.h>
 
 #include "gui/gui.h"
+#include "gui/utils/sounds.h"
 #include "gui/utils/images.h"
 #include "gui/utils/texts.h"
 #include "gui/menu/main_menu.h"
@@ -20,8 +22,10 @@ enum class StatusCode: int{
     INIT_SDL = 1,
     INIT_IMG = 2,
     INIT_TTF = 3,
+    INIT_MIX = 4,
     LOAD_FONTS = 0x11,
     LOAD_IMAGES = 0x12,
+    LOAD_SOUNDS = 0x13,
     OPEN_WINDOW = 0x21,
     OPEN_RENDERER = 0x22
 };
@@ -51,10 +55,21 @@ int main(int argc, char** argv){
         return (int)StatusCode::INIT_TTF;
 	}
 	atexit(TTF_Quit);
+
+	if(Mix_OpenAudio( 44100, MIX_DEFAULT_FORMAT, SOUND_CHANNELS, 2048 ) < 0){
+		cerr << "Error initializing SDL_mixer:" << endl << Mix_GetError() << endl;
+        return (int)StatusCode::INIT_MIX;
+	}
+	atexit(Mix_Quit);
     
     if(!load_fonts()){
 		cerr << "Error while loading fonts" << endl << SDL_GetError() << TTF_GetError() << endl;
         return (int)StatusCode::LOAD_FONTS;
+    }
+
+    if(!load_sounds()){
+		cerr << "Error while loading sounds" << endl << SDL_GetError() << Mix_GetError() << endl;
+        return (int)StatusCode::LOAD_SOUNDS;
     }
 
 	screen = SDL_CreateWindow(

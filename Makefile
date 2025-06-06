@@ -7,12 +7,12 @@ DBG_FLAGS = -g
 
 ifeq ($(SYS), Linux)
 	CMP_FLAGS = -I"/usr/include/SDL2" -std=c++17 $(DBG_FLAGS)
-	LNK_FLAGS = -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf
+	LNK_FLAGS = -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
 	EXEC_EXT =
 else
 ifeq ($(findstring MINGW32, $(SYS)), MINGW32)
 	CMP_FLAGS = -I"C:\MinGW\include\SDL2" -std=c++17 $(DBG_FLAGS)
-	LNK_FLAGS = -L"C:\MinGW\lib" -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lwinmm
+	LNK_FLAGS = -L"C:\MinGW\lib" -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lwinmm
 	EXEC_EXT = .exe
 else
 	$(info Unsupported system $(SYS))
@@ -93,6 +93,7 @@ HEADS_gui/gui = $(DEPS_gui/gui) $(DEPS_gui/utils/clock)
 DEPS_gui/utils/utils = gui/utils/utils
 DEPS_gui/utils/colors = gui/utils/colors
 DEPS_gui/utils/clock = gui/utils/clock
+DEPS_gui/utils/sounds = gui/utils/sounds
 DEPS_gui/utils/texts = gui/utils/texts $(DEPS_gui/utils/utils)
 DEPS_gui/utils/images = gui/utils/images $(DEPS_gui/utils/utils)
 DEPS_gui/utils/subview = gui/utils/subview $(DEPS_gui/utils/utils)
@@ -106,6 +107,7 @@ DEPS_gui/utils/tab_view = gui/utils/tab_view $(DEPS_gui/utils/subview) $(DEPS_gu
 HEADS_gui/utils/utils = $(DEPS_gui/utils/utils)
 HEADS_gui/utils/colors = $(DEPS_gui/utils/colors)
 HEADS_gui/utils/clock = $(DEPS_gui/utils/clock)
+HEADS_gui/utils/sounds = $(DEPS_gui/utils/sounds)
 HEADS_gui/utils/texts = $(DEPS_gui/utils/texts)
 HEADS_gui/utils/images = $(DEPS_gui/utils/images)
 HEADS_gui/utils/subview = $(DEPS_gui/utils/subview)
@@ -135,11 +137,11 @@ HEADS_gui/game/tank_images = $(DEPS_gui/game/tank_images) $(DEPS_gui/utils/image
 HEADS_gu/game/upgrade_images = $(DEPS_gui/game/upgrade_images) $(DEPS_gui/utils/images)
 HEADS_gui/game/game_drawer = $(DEPS_gui/game/game_drawer) $(DEPS_gui/game/upgrade_images) $(DEPS_gui/utils/utils) $(DEPS_gui/utils/images) $(DEPS_gui/utils/colors) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
 HEADS_gui/game/game_gui = $(DEPS_gui/game/game_gui)
-HEADS_gui/game/score_board = $(DEPS_gui/game/score_board) $(DEPS_gui/utils/colors) $(DEPS_gui/game/tank_images)
+HEADS_gui/game/score_board = $(DEPS_gui/game/score_board) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/sounds) $(DEPS_gui/game/tank_images)
 
 # Menu
 
-DEPS_gui/menu/menu_font = gui/menu/menu_font $(DEPS_gui/utils/texts)
+DEPS_gui/menu/menu_common = gui/menu/menu_common $(DEPS_gui/utils/texts)
 DEPS_gui/menu/game_startup_menu = gui/menu/game_startup_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/texts) $(DEPS_game/interface/game_creator)
 DEPS_gui/menu/game_settings_menu = gui/menu/game_settings_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/tab_view) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/utils/options_menu) $(DEPS_gui/utils/number_button) $(DEPS_gui/utils/texts) $(DEPS_game/interface/game_creator)
 DEPS_gui/menu/key_choice_button = gui/menu/key_choice_button $(DEPS_gui/utils/subview) $(DEPS_gui/utils/texts)
@@ -147,19 +149,19 @@ DEPS_gui/menu/player_settings = gui/menu/player_settings $(DEPS_game/interface/g
 DEPS_gui/menu/players_menu = gui/menu/players_menu $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/menu/key_choice_button) $(DEPS_gui/menu/player_settings) $(DEPS_gui/controls/keyset)
 DEPS_gui/menu/main_menu = gui/menu/main_menu $(DEPS_gui/gui) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/menu/players_menu) $(DEPS_gui/menu/game_startup_menu) $(DEPS_gui/menu/game_settings_menu) $(DEPS_gui/game/game_gui)
 
-HEADS_gui/menu/menu_font = $(DEPS_gui/menu/menu_font)
+HEADS_gui/menu/menu_common = $(DEPS_gui/menu/menu_common)
 HEADS_gui/menu/game_startup_menu = $(DEPS_gui/menu/game_startup_menu) $(DEPS_gui/game/local_game_creator) $(DEPS_gui/game_network/protocol) $(DEPS_gui/game_network/remote_game_creator) $(DEPS_gui/menu/colors) $(DEPS_gui/menu/sounds)
-HEADS_gui/menu/game_settings_menu = $(DEPS_gui/menu/game_settings_menu) $(DEPS_gui/menu/menu_font) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/images) $(DEPS_gui/utils/utils) $(DEPS_gui/game/tank_images) $(DEPS_gui/game/upgrade_images) $(DEPS_utils/utils)
+HEADS_gui/menu/game_settings_menu = $(DEPS_gui/menu/game_settings_menu) $(DEPS_gui/menu/menu_common) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/images) $(DEPS_gui/utils/utils) $(DEPS_gui/game/tank_images) $(DEPS_gui/game/upgrade_images) $(DEPS_utils/utils)
 HEADS_gui/menu/key_choice_button = $(DEPS_gui/menu/key_choice_button)
 HEADS_gui/menu/player_settings = $(DEPS_gui/menu/player_settings) $(DEPS_utils/utils)
-HEADS_gui/menu/players_menu = $(DEPS_gui/menu/players_menu) $(DEPS_gui/menu/menu_font) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/utils) $(DEPS_gui/game/tank_images)
+HEADS_gui/menu/players_menu = $(DEPS_gui/menu/players_menu) $(DEPS_gui/menu/menu_common) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/utils) $(DEPS_gui/game/tank_images)
 HEADS_gui/menu/main_menu = $(DEPS_gui/menu/main_menu) $(DEPS_gui/utils/colors)
 
 ## Executables
 
-HEADS_client_main = $(DEPS_gui/gui) $(DEPS_gui/utils/images) $(DEPS_gui/utils/texts) $(DEPS_gui/menu/main_menu) $(DEPS_gui/controls/keyset) $(DEPS_utils/text_completer)
+HEADS_client_main = $(DEPS_gui/gui) $(DEPS_gui/utils/sounds) $(DEPS_gui/utils/images) $(DEPS_gui/utils/texts) $(DEPS_gui/menu/main_menu) $(DEPS_gui/controls/keyset) $(DEPS_utils/text_completer)
 
-CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_font gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer
+CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer
 SERVER_OBJECTS :=
 COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze game/setup/game_settings_manager utils/numbers game/data/default_settings game/data/game_settings game/logic/logic utils/serialization game/interface/game_settings_observer_hub
 

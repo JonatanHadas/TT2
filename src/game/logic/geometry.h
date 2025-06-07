@@ -19,6 +19,8 @@ extern const Number TANK_LENGTH;
 extern const Number TANK_SPEED;
 extern const Number TANK_REVERSE_SPEED;
 
+extern const Number CANNON_LENGTH;
+
 extern const Number UPGRADE_SIZE;
 extern const Point UPGRADE_ROTATION;
 
@@ -26,6 +28,7 @@ extern const Point UPGRADE_ROTATION;
 extern const Number LASER_RADIUS;
 extern const Number LASER_SPEED;
 extern const int LASER_TTL;
+extern const Number LASER_GUIDE_LENGTH;
 
 extern const int SHRAPNEL_TTL;
 

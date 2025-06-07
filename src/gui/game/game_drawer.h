@@ -30,6 +30,7 @@ class BoardDrawer : public GameEventListener{
 	GameView* view;
 
 	int maze_w, maze_h;
+    int time;
 	unique_ptr<Texture> texture, laser_layer;
 
 	vector<TankImage> tank_images;
@@ -44,6 +45,7 @@ class BoardDrawer : public GameEventListener{
 	void draw_upgrades(SDL_Renderer* renderer);
 	void draw_shots(SDL_Renderer* renderer);
 	void draw_lasers(SDL_Renderer* renderer);
+    void draw_laser_guides(SDL_Renderer* renderer);
 	void draw_shrapnel(SDL_Renderer* renderer);
 	void draw_tanks(SDL_Renderer* renderer);
 	void draw_missiles(SDL_Renderer* renderer);

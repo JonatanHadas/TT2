@@ -452,8 +452,6 @@ void Round::step(){
 WeaponManager::WeaponManager() {}
 WeaponManager::~WeaponManager() {}
 
-const Number CANNON_LENGTH = Number(17)/100;
-
 const Number SHOT_RADIUS = Number(3)/100;
 const Number SHOT_SPEED = Number(1)/25;
 const int SHOT_TTL = 1200;

@@ -23,6 +23,8 @@ const Number TANK_LENGTH = Number(45) / 100;
 const Number TANK_SPEED = Number(3) / 100;
 const Number TANK_REVERSE_SPEED = TANK_SPEED / 2;
 
+const Number CANNON_LENGTH = Number(17)/100;
+
 const Number UPGRADE_SIZE = Number(30) / 100;
 const Point UPGRADE_ROTATION = {
 	.x = cos(M_PI / 6),
@@ -32,6 +34,7 @@ const Point UPGRADE_ROTATION = {
 const Number LASER_RADIUS = Number(1)/100;
 const Number LASER_SPEED = Number(7)/10;
 const int LASER_TTL = 20;
+const Number LASER_GUIDE_LENGTH = LASER_SPEED * LASER_TTL / 2;
 
 const int SHRAPNEL_TTL = 90;
 

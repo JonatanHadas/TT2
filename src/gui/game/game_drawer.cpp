@@ -18,8 +18,8 @@
 
 #define DRAW_SCALE 100
 
-const Number CANNON_WIDTH = Number(30) / 100;
-const Number CANNON_LENGTH = Number(54) / 100;
+const Number CANNON_IMAGE_WIDTH = Number(30) / 100;
+const Number CANNON_IMAGE_LENGTH = Number(54) / 100;
 
 #define _USE_MATH_DEFINES
 #include <math.h>
@@ -264,6 +264,8 @@ void BoardDrawer::draw_shots(SDL_Renderer* renderer){
 }
 
 void BoardDrawer::draw_lasers(SDL_Renderer* renderer){
+    draw_laser_guides(renderer);
+
 	set<int> finished_lasers;
 	for(auto& [id, laser]: lasers){
 		laser_layer->do_with_texture(renderer, [&](){
@@ -361,6 +363,147 @@ void BoardDrawer::draw_lasers(SDL_Renderer* renderer){
 	}
 }
 
+const Number LASER_GUIDE_POINT_LENGTH = Number(1)/30;
+const Number LASER_GUIDE_POINT_DISTANCE = Number(1)/10;
+const int LASER_GUIDE_CYCLE_STEPS = 5;
+const int LASER_GUIDE_ALPHA = 128;
+
+static void get_laser_guide_vertices(const vector<TimePoint>& collisions, Number start, const TankTexture& texture, vector<SDL_Vertex>& vertices, vector<int>& indices){
+    SDL_Color color = texture.random_color();
+    color.a = LASER_GUIDE_ALPHA;
+    
+    for(int i = 0; i + 1 < collisions.size(); i++){
+        auto vec = collisions[i+1].point - collisions[i].point;
+        Point width = {.x = -vec.y, .y = vec.x };
+        normalize(width);
+        width *= LASER_RADIUS;
+
+        Number current_length = length(vec);
+        if(current_length == 0) continue;
+        normalize(vec);
+        while(true){
+            if(start > current_length){
+                start -= current_length;
+                break;
+            }
+            if(start > -LASER_GUIDE_POINT_LENGTH){
+                auto current = collisions[i].point;
+                if(start >= 0) current += vec * start;
+                
+                indices.push_back(vertices.size());
+                indices.push_back(vertices.size() + 1);
+                indices.push_back(vertices.size() + 2);
+                indices.push_back(vertices.size() + 1);
+                indices.push_back(vertices.size() + 2);
+                indices.push_back(vertices.size() + 3);
+                
+                vertices.push_back({
+                    .position = {
+                        .x = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.x + width.x)),
+                        .y = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.y + width.y))
+                    },
+                    .color = color,
+                    .tex_coord = { .x = 0., .y = 0. }
+                });
+                vertices.push_back({
+                    .position = {
+                        .x = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.x - width.x)),
+                        .y = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.y - width.y))
+                    },
+                    .color = color,
+                    .tex_coord = { .x = 0., .y = 0. }
+                });
+                
+                bool finished = start + LASER_GUIDE_POINT_LENGTH > current_length;
+                current = finished ? collisions[i + 1].point : current + vec * LASER_GUIDE_POINT_LENGTH;
+
+                vertices.push_back({
+                    .position = {
+                        .x = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.x + width.x)),
+                        .y = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.y + width.y))
+                    },
+                    .color = color,
+                    .tex_coord = { .x = 0., .y = 0. }
+                });
+                vertices.push_back({
+                    .position = {
+                        .x = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.x - width.x)),
+                        .y = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.y - width.y))
+                    },
+                    .color = color,
+                    .tex_coord = { .x = 0., .y = 0. }
+                });
+                if(finished){
+                    start -= current_length;
+                    break;
+                }
+            }
+
+            start += LASER_GUIDE_POINT_DISTANCE;
+            color = texture.random_color();
+            color.a = LASER_GUIDE_ALPHA;
+        }
+    }
+}
+
+void BoardDrawer::draw_laser_guides(SDL_Renderer* renderer){
+    vector<const TankState*> tanks;
+    for(const auto& tank: view->get_states()) tanks.push_back(&tank.state);
+    
+    for(int i = 0; i < view->get_states().size(); i++){
+        const auto& tank = view->get_states()[i];
+        if(
+            tank.upgrade == nullptr ||
+            tank.upgrade->type != Upgrade::Type::LASER ||
+            tank.upgrade->state != 0
+        ) continue;
+                
+        ShotDetails guide(
+			tank.state.position + tank.state.direction * CANNON_LENGTH,
+			tank.state.direction * LASER_GUIDE_LENGTH,
+			LASER_RADIUS, 1, ShotDetails::Type::LASER,
+			i
+		);
+        
+        int ignored = i;
+        vector<TimePoint> collisions;
+        advance_shot(guide, view->get_maze(), tanks, ignored, collisions);
+        collisions.push_back({ .point = guide.position, .time = 1 });
+        
+        SDL_Color color = tank_images[i].texture.random_color();
+        
+        vector<SDL_Vertex> vertices;
+        vector<int> indices;
+        
+        Number cycle_position = Number(time % LASER_GUIDE_CYCLE_STEPS) / LASER_GUIDE_CYCLE_STEPS;
+        get_laser_guide_vertices(
+            collisions,
+            (cycle_position - 1) * LASER_GUIDE_POINT_DISTANCE,
+            tank_images[i].texture,
+            vertices, indices
+        );
+        get_laser_guide_vertices(
+            collisions,
+            -cycle_position * LASER_GUIDE_POINT_DISTANCE,
+            tank_images[i].texture,
+            vertices, indices
+        );
+
+        laser_layer->do_with_texture(renderer, [&](){
+			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
+			SDL_RenderClear(renderer);
+
+            SDL_RenderGeometry(
+				renderer, NULL,
+				&vertices[0], vertices.size(),
+				&indices[0], indices.size()
+			);
+        });
+
+		SDL_RenderCopy(renderer, laser_layer->get(), NULL, NULL);
+    }
+}
+
 void BoardDrawer::draw_shrapnel(SDL_Renderer* renderer){
 	for(auto shrapnel: view->get_shrapnels()){
 		auto fraction = get_shrapnel_way(shrapnel->timer);
@@ -418,8 +561,8 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 			SDL_FLIP_NONE
 		);
 		
-		tank_rect.w = DRAW_SCALE * CANNON_WIDTH;
-		tank_rect.h = DRAW_SCALE * CANNON_LENGTH;
+		tank_rect.w = DRAW_SCALE * CANNON_IMAGE_WIDTH;
+		tank_rect.h = DRAW_SCALE * CANNON_IMAGE_LENGTH;
         if(tank_states[i].upgrade != nullptr && tank_states[i].upgrade->type == Upgrade::Type::MINES){
             tank_rect.w = tank_rect.h = 2 * DRAW_SCALE * MINE_SIZE;
         }
@@ -619,6 +762,7 @@ const Number MISSILE_TRAIL_NOISE = Number(1)/10;
 const Number MISSILE_TRAIL_SIZE = Number(1)/20;
 
 void BoardDrawer::step(){
+    time++;
     background_effects.step();
     mine_effects.step();
     

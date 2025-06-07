@@ -3,9 +3,12 @@
 
 #include "../../game/data/game_settings.h"
 #include "../../game/interface/game_view.h"
+#include "../../game/interface/game_event_listener_hub.h"
 
 #include "../utils/utils.h"
 #include "../utils/texts.h"
+
+#include "../utils/effects_manager.h"
 
 #include "tank_images.h"
 
@@ -21,7 +24,7 @@ struct LaserData{
 	SDL_Color color;
 };
 
-class BoardDrawer{
+class BoardDrawer : public GameEventListener{
 	const GameSettings& settings;
 
 	GameView* view;
@@ -46,10 +49,13 @@ class BoardDrawer{
 	void draw_missiles(SDL_Renderer* renderer);
 	void draw_death_rays(SDL_Renderer* renderer);
 	void draw_mines(SDL_Renderer* renderer);
+    
+    EffectsManager background_effects;
 public:
 	BoardDrawer(GameView* view, const GameSettings& settings);
 	
 	void draw(SDL_Renderer* renderer);
+    void step();
     
     const TankImage& get_tank_image(int index) const;
 	
@@ -60,6 +66,7 @@ class GameDrawer{
 	const GameSettings& settings;
 
 	GameView* view;
+    GameEventListenerHub* listener_hub;
 
 	BoardDrawer board_drawer;
 	bool is_initialized;
@@ -74,7 +81,14 @@ class GameDrawer{
 
 	void init(SDL_Renderer* renderer);
 public:
-	GameDrawer(GameView* view, const GameSettings& settings);
+	GameDrawer(GameView* view, GameEventListenerHub* listener_hub, const GameSettings& settings);
+    ~GameDrawer();
+    
+    GameDrawer(const GameDrawer&) = delete;
+    GameDrawer(GameDrawer&&) = delete;
+	
+    GameDrawer& operator=(const GameDrawer&) = delete;
+    GameDrawer& operator=(GameDrawer&&) = delete;
 	
 	void draw(SDL_Renderer* renderer);
 	void step();

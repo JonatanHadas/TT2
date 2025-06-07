@@ -7,6 +7,8 @@
 
 #include "../utils/colors.h"
 
+#include "../utils/fadeout.h"
+
 #include "../../game/logic/geometry.h"
 
 #include "../../game/logic/logic.h"
@@ -175,6 +177,8 @@ void BoardDrawer::resize_canvas(SDL_Renderer* renderer){
 		SDL_SetTextureBlendMode(laser_layer->get(), SDL_BLENDMODE_BLEND);
 		maze_w = view->get_maze().get_w();
 		maze_h = view->get_maze().get_h();
+        
+        background_effects.clear();
 	}
 }
 
@@ -590,14 +594,59 @@ void BoardDrawer::draw(SDL_Renderer* renderer){
 	texture->do_with_texture(renderer, [&](){
 		draw_background(renderer);
 		draw_mines(renderer);
-		draw_maze(renderer);
 		draw_upgrades(renderer);
+        background_effects.draw(renderer);
+		draw_maze(renderer);
 		draw_shots(renderer);
 		draw_shrapnel(renderer);
 		draw_death_rays(renderer);
 		draw_tanks(renderer);
 		draw_missiles(renderer);
 	});
+}
+
+const int MISSILE_TRAIL_PER_STEP = 1;
+const int MISSILE_TRAIL_TTL = 30;
+const Number MISSILE_TRAIL_DISTANCE = Number(1)/5;
+const Number MISSILE_TRAIL_NOISE = Number(1)/10;
+const Number MISSILE_TRAIL_SIZE = Number(1)/20;
+
+void BoardDrawer::step(){
+    background_effects.step();
+    
+    for(const auto& missile: view->get_missiles()){
+        Point start = missile.state.position - (missile.state.direction * MISSILE_LENGTH / 2);
+
+        SDL_Rect rect;
+        rect.w = rect.h = 2 * DRAW_SCALE * MISSILE_TRAIL_SIZE;
+        rect.x = DRAW_SCALE * (WALL_WIDTH + start.x) - rect.w/2;
+        rect.y = DRAW_SCALE * (WALL_WIDTH + start.y) - rect.h/2;
+
+        for(int i = 0; i < MISSILE_TRAIL_PER_STEP; i++){
+        
+            Point end = { .x = -MISSILE_LAUNCHER_LENGTH, .y = MISSILE_TRAIL_NOISE * Number::random(-1, 1) };
+            end = start + rotate(end, missile.state.direction);
+
+            SDL_Point dest = {
+                .x = DRAW_SCALE * (WALL_WIDTH + end.x) - rect.w/2,
+                .y = DRAW_SCALE * (WALL_WIDTH + end.y) - rect.h/2
+            };
+            
+            SDL_Color color = {128, 128, 128, 255};
+            if(missile.target != -1){
+                color = tank_images[missile.target].texture.random_color();
+            }
+            color.a = 128;
+            
+            background_effects.add_effect(make_unique<SimpleFadeout>(
+                *circle_texture,
+                rect,
+                MISSILE_TRAIL_TTL,
+                color,
+                &dest
+            ));
+        }
+    }
 }
 
 Texture& BoardDrawer::get_texture() const{
@@ -608,8 +657,9 @@ const TankImage& BoardDrawer::get_tank_image(int index) const{
     return tank_images[index];
 }
 
-GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
+GameDrawer::GameDrawer(GameView* view, GameEventListenerHub* listener_hub, const GameSettings& settings) :
 	view(view),
+    listener_hub(listener_hub),
 	settings(settings),
 	board_drawer(view, settings),
     teams(settings.get_team_num()),
@@ -617,11 +667,17 @@ GameDrawer::GameDrawer(GameView* view, const GameSettings& settings) :
     scores(settings.get_team_num()),
     names(settings.get_team_num()),
 	is_initialized(false) {
+        
+    listener_hub->add_listener(&board_drawer);
 		
     auto player_teams = settings.get_teams();
 	for(int player = 0; player < player_teams.size(); player++){
         teams[player_teams[player]].push_back(player);
     }
+}
+
+GameDrawer::~GameDrawer(){
+    listener_hub->remove_listener(&board_drawer);
 }
 
 static string default_name(const char* type, int index){
@@ -726,5 +782,5 @@ void GameDrawer::draw(SDL_Renderer* renderer){
 }
 
 void GameDrawer::step(){
-
+    board_drawer.step();
 }

@@ -88,7 +88,7 @@ GameGui::GameGui(
 	map<PlayerInterface*, unique_ptr<Controller>>&& controllers
 ) :
 	settings(settings),
-	drawer(view, this->settings),
+	drawer(view, listener_hub, this->settings),
 	view(view),
 	advancer(advancer),
     listener_hub(listener_hub),

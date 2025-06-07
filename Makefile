@@ -106,6 +106,8 @@ DEPS_gui/utils/textbox = gui/utils/textbox $(DEPS_gui/utils/texts) $(DEPS_gui/ut
 DEPS_gui/utils/number_button = gui/utils/number_button $(DEPS_gui/utils/subview) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/button) $(DEPS_gui/utils/texts)
 DEPS_gui/utils/options_menu = gui/utils/options_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/button) $(DEPS_gui/utils/texts) $(DEPS_gui/utils/utils)
 DEPS_gui/utils/tab_view = gui/utils/tab_view $(DEPS_gui/utils/subview) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/button) $(DEPS_gui/utils/texts)
+DEPS_gui/utils/effects_manager = gui/utils/effects_manager
+DEPS_gui/utils/fadeout = gui/utils/fadeout $(DEPS_gui/utils/utils) $(DEPS_gui/utils/effects_manager)
 
 HEADS_gui/utils/utils = $(DEPS_gui/utils/utils)
 HEADS_gui/utils/colors = $(DEPS_gui/utils/colors)
@@ -120,6 +122,8 @@ HEADS_gui/utils/textbox = $(DEPS_gui/utils/textbox) $(DEPS_utils/utf8)
 HEADS_gui/utils/number_button = $(DEPS_gui/utils/number_button) $(DEPS_gui/utils/colors)
 HEADS_gui/utils/options_menu = $(DEPS_gui/utils/options_menu) $(DEPS_gui/utils/colors)
 HEADS_gui/utils/tab_view = $(DEPS_gui/utils/tab_view)
+HEADS_gui/utils/effects_manager = $(DEPS_gui/utils/effects_manager)
+HEADS_gui/utils/fadeout = $(DEPS_gui/utils/fadeout)
 
 # Controls
 
@@ -138,7 +142,7 @@ DEPS_gui/game/score_board = gui/game/score_board $(DEPS_gui/gui) $(DEPS_gui/util
 
 HEADS_gui/game/tank_images = $(DEPS_gui/game/tank_images) $(DEPS_gui/utils/images) $(DEPS_utils/utils)
 HEADS_gu/game/upgrade_images = $(DEPS_gui/game/upgrade_images) $(DEPS_gui/utils/images)
-HEADS_gui/game/game_drawer = $(DEPS_gui/game/game_drawer) $(DEPS_gui/game/upgrade_images) $(DEPS_gui/utils/utils) $(DEPS_gui/utils/images) $(DEPS_gui/utils/colors) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
+HEADS_gui/game/game_drawer = $(DEPS_gui/game/game_drawer) $(DEPS_gui/game/upgrade_images) $(DEPS_gui/utils/utils) $(DEPS_gui/utils/images) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/fadeout) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
 HEADS_gui/game/game_gui = $(DEPS_gui/game/game_gui) $(DEPS_gui/utils/sounds)
 HEADS_gui/game/score_board = $(DEPS_gui/game/score_board) $(DEPS_gui/utils/colors) $(DEPS_gui/utils/sounds) $(DEPS_gui/game/tank_images)
 
@@ -164,7 +168,7 @@ HEADS_gui/menu/main_menu = $(DEPS_gui/menu/main_menu) $(DEPS_gui/utils/colors)
 
 HEADS_client_main = $(DEPS_gui/gui) $(DEPS_gui/utils/sounds) $(DEPS_gui/utils/images) $(DEPS_gui/utils/texts) $(DEPS_gui/menu/main_menu) $(DEPS_gui/controls/keyset) $(DEPS_utils/text_completer)
 
-CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub game/interface/game_event_listener_hub gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer
+CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub game/interface/game_event_listener_hub gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer gui/utils/effects_manager gui/utils/fadeout
 SERVER_OBJECTS :=
 COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze game/setup/game_settings_manager utils/numbers game/data/default_settings game/data/game_settings game/logic/logic utils/serialization game/interface/game_settings_observer_hub
 

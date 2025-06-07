@@ -50,7 +50,7 @@ class BoardDrawer : public GameEventListener{
 	void draw_death_rays(SDL_Renderer* renderer);
 	void draw_mines(SDL_Renderer* renderer);
     
-    EffectsManager background_effects;
+    EffectsManager background_effects, mine_effects;
 public:
 	BoardDrawer(GameView* view, const GameSettings& settings);
 	
@@ -60,6 +60,8 @@ public:
     const TankImage& get_tank_image(int index) const;
 	
 	Texture& get_texture() const;
+    
+    void mine_placed(const MineDetails& mine);
 };
 
 class GameDrawer{

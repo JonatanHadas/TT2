@@ -28,7 +28,7 @@ public:
     void death_ray_loading();
     void death_ray_fired();
     
-    void mine_placed();
+    void mine_placed(const MineDetails& mine);
     void mine_activated();
     void explosion();
 };

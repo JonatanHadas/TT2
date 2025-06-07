@@ -1,5 +1,7 @@
 #include "fadeout.h"
 
+const SDL_Color COLOR_NONE = {255, 255, 255, 255};
+
 Fadeout::Fadeout(
     const Texture& texture,
     const SDL_Rect& rect,

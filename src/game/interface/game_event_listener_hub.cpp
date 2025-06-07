@@ -44,8 +44,8 @@ void GameEventListenerHub::death_ray_fired(){
     for(auto listener: listeners) listener->death_ray_fired();
 }
 
-void GameEventListenerHub::mine_placed(){
-    for(auto listener: listeners) listener->mine_placed();
+void GameEventListenerHub::mine_placed(const MineDetails& mine){
+    for(auto listener: listeners) listener->mine_placed(mine);
 }
 void GameEventListenerHub::mine_activated(){
     for(auto listener: listeners) listener->mine_activated();

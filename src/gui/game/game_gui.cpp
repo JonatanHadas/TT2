@@ -70,7 +70,7 @@ void GameSoundManager::death_ray_fired(){
     DEATH_RAY_FIRE_SOUND->play();
 }
 
-void GameSoundManager::mine_placed(){
+void GameSoundManager::mine_placed(const MineDetails& mine){
     MINE_ON_SOUND->play();
 }
 void GameSoundManager::mine_activated(){

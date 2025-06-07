@@ -19,7 +19,7 @@ public:
     virtual void missile_timer(const MissileDetails& missile, int target) {};
     virtual void missile_deflected() {};
     
-    virtual void mine_placed() {};
+    virtual void mine_placed(const MineDetails& mine) {};
     virtual void mine_activated() {};
     virtual void explosion() {};
 };

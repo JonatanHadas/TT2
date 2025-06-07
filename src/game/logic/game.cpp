@@ -292,7 +292,7 @@ const map<int, unique_ptr<Missile>>& Round::get_missiles() const{
 
 int Round::add_mine(unique_ptr<Mine>&& mine){
 	int mine_id = next_id++;
-    game.mine_placed();
+    game.mine_placed(mine->get_details());
 	mines.insert({mine_id, move(mine)});
 	return mine_id;
 }

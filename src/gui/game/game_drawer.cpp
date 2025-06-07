@@ -179,6 +179,7 @@ void BoardDrawer::resize_canvas(SDL_Renderer* renderer){
 		maze_h = view->get_maze().get_h();
         
         background_effects.clear();
+        mine_effects.clear();
 	}
 }
 
@@ -426,9 +427,12 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 		tank_rect.x = draw_x - tank_rect.w / 2;
 		tank_rect.y = draw_y - tank_rect.h / 2;
 
+        const auto& cannon_image = get_cannon_image(tank_states[i].upgrade, tank_images[i]);
+        SDL_SetTextureAlphaMod(cannon_image.get(), 255);
+
 		SDL_RenderCopyEx(
 			renderer,
-			get_cannon_image(tank_states[i].upgrade, tank_images[i]).get(),
+			cannon_image.get(),
 			NULL, &tank_rect,
 			direction, NULL,
 			SDL_FLIP_NONE
@@ -576,6 +580,8 @@ void BoardDrawer::draw_mines(SDL_Renderer* renderer){
 		rect.x = DRAW_SCALE * (WALL_WIDTH + mine.details.position.x) - rect.w/2;
 		rect.y = DRAW_SCALE * (WALL_WIDTH + mine.details.position.y) - rect.h/2;
 		
+        SDL_SetTextureAlphaMod(mine_texture->get(), 255);
+        
 		SDL_RenderCopyEx(
 			renderer,
 			mine_texture->get(),
@@ -593,6 +599,7 @@ void BoardDrawer::draw(SDL_Renderer* renderer){
 		
 	texture->do_with_texture(renderer, [&](){
 		draw_background(renderer);
+        mine_effects.draw(renderer);
 		draw_mines(renderer);
 		draw_upgrades(renderer);
         background_effects.draw(renderer);
@@ -613,6 +620,7 @@ const Number MISSILE_TRAIL_SIZE = Number(1)/20;
 
 void BoardDrawer::step(){
     background_effects.step();
+    mine_effects.step();
     
     for(const auto& missile: view->get_missiles()){
         Point start = missile.state.position - (missile.state.direction * MISSILE_LENGTH / 2);
@@ -647,6 +655,30 @@ void BoardDrawer::step(){
             ));
         }
     }
+}
+
+const int MINE_PLACE_TIME = 10;
+
+void BoardDrawer::mine_placed(const MineDetails& mine){
+    SDL_Rect rect;
+    rect.w = rect.h = 2 * MINE_SIZE * DRAW_SCALE;
+    Point tank_position = view->get_states()[mine.owner].state.position;
+    rect.x = DRAW_SCALE * (WALL_WIDTH + tank_position.x) - rect.w/2;
+    rect.y = DRAW_SCALE * (WALL_WIDTH + tank_position.y) - rect.h/2;
+    
+    SDL_Point end = {
+        .x = DRAW_SCALE * (WALL_WIDTH + mine.position.x) - rect.w/2,
+        .y = DRAW_SCALE * (WALL_WIDTH + mine.position.y) - rect.h/2
+    };
+    
+    mine_effects.add_effect(make_unique<RotatedFadeout>(
+        tank_images[mine.owner].mine_off,
+        rect,
+        MINE_PLACE_TIME,
+        angle(mine.direction), SDL_FLIP_NONE,
+        COLOR_NONE,
+        &end
+    ));
 }
 
 Texture& BoardDrawer::get_texture() const{

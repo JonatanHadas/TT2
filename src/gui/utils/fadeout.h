@@ -4,6 +4,8 @@
 #include "utils.h"
 #include "effects_manager.h"
 
+extern const SDL_Color COLOR_NONE;
+
 class Fadeout : public Effect {
     const Texture& texture;
     const int ttl;
@@ -19,7 +21,7 @@ public:
         const Texture& texture,
         const SDL_Rect& rect,
         int ttl,
-        const SDL_Color& color = {255, 255, 255, 255},
+        const SDL_Color& color = COLOR_NONE,
         const SDL_Point* end_position = NULL,
         int end_w = -1, int end_h = -1
     );
@@ -36,7 +38,7 @@ public:
         const Texture& texture,
         const SDL_Rect& rect,
         int ttl,
-        const SDL_Color& color = {255, 255, 255, 255},
+        const SDL_Color& color = COLOR_NONE,
         const SDL_Point* end_position = NULL,
         int end_w = -1, int end_h = -1
     );

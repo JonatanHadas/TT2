@@ -294,17 +294,19 @@ class MissileController{
 public:
 	virtual int get_turn_direction() const = 0;
 	virtual int get_target() const = 0;
-	virtual void step(const MissileDetails& missile, const vector<const TankState*>& tanks) = 0;
+	virtual bool step(const MissileDetails& missile, const vector<const TankState*>& tanks) = 0;
 };
 
 class RemoteMissileController : public MissileController{
 	int turn_state;
+    int timer;
+    bool alive;
 public:
 	RemoteMissileController();
 
 	int get_turn_direction() const;
 	int get_target() const;
-	void step(const MissileDetails& missile, const vector<const TankState*>& tanks);
+	bool step(const MissileDetails& missile, const vector<const TankState*>& tanks);
 	
 	void steer(int direction);
 };
@@ -318,7 +320,7 @@ public:
 
 	int get_turn_direction() const;
 	int get_target() const;
-	void step(const MissileDetails& missile, const vector<const TankState*>& tanks);
+	bool step(const MissileDetails& missile, const vector<const TankState*>& tanks);
 };
 
 class Missile : public Projectile{

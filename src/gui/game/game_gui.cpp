@@ -17,6 +17,9 @@ const auto& MINE_OFF_SOUND = register_sound("off", 1.0);
 const auto& UPGRADE_SPAWN_SOUND = register_sound("pop_up", 0.01);
 const auto& UPGRADE_TAKE_SOUND = register_sound("take", 1.0);
 
+const auto& BEEP_SOUND = register_sound("beep", 1.0);
+const auto& BROADCAST_SOUND = register_sound("broadcast", 0.125);
+
 GameSoundManager::~GameSoundManager(){
     Sound::silence_all();
 }
@@ -45,6 +48,15 @@ void GameSoundManager::shot_deflected(ShotDetails::Type type){
         COLLISION_SOUND->play();
         break;
     }    
+}
+
+void GameSoundManager::missile_timer(const MissileDetails& missile, int target){
+    if(target == -1){
+        BROADCAST_SOUND->play();
+    }
+    else{
+        BEEP_SOUND->play();
+    }
 }
 
 void GameSoundManager::missile_deflected(){

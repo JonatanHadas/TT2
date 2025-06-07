@@ -16,6 +16,7 @@ public:
     virtual void death_ray_loading() {};
     virtual void death_ray_fired() {};
 
+    virtual void missile_timer(const MissileDetails& missile, int target) {};
     virtual void missile_deflected() {};
     
     virtual void mine_placed() {};

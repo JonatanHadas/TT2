@@ -31,6 +31,7 @@ public:
     void shot_fired(ShotDetails::Type type);
     void shot_deflected(ShotDetails::Type type);
 
+    void missile_timer(const MissileDetails& missile, int target);
     void missile_deflected();
 
     void death_ray_loading();

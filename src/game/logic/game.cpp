@@ -986,11 +986,13 @@ bool Shrapnel::step(
 	return false;
 }
 
+const int BROADCAST_TIME = 120;
+
 const ShrapnelState& Shrapnel::get_state() const{
 	return state;
 }
 
-RemoteMissileController::RemoteMissileController() : turn_state(0) {}
+RemoteMissileController::RemoteMissileController() : turn_state(0), timer(BROADCAST_TIME), alive(false) {}
 
 int RemoteMissileController::get_turn_direction() const {
 	return turn_state;
@@ -998,12 +1000,22 @@ int RemoteMissileController::get_turn_direction() const {
 int RemoteMissileController::get_target() const {
 	return -1;
 }
-void RemoteMissileController::step(const MissileDetails& missile, const vector<const TankState*>& tanks) {
+bool RemoteMissileController::step(const MissileDetails& missile, const vector<const TankState*>& tanks) {
 	turn_state = 0;
+    bool is_alive = alive;
+    alive = false;
+
+    timer--;
+    if(timer == 0){
+        timer = BROADCAST_TIME;
+        return is_alive;
+    }
+    return false;
 }
 
 void RemoteMissileController::steer(int direction){
 	turn_state = direction;
+    alive = true;
 }
 
 const int HOMING_TIME = 60;
@@ -1019,13 +1031,32 @@ int HomingMissileController::get_turn_direction() const{
 int HomingMissileController::get_target() const{
 	return target;
 }
-void HomingMissileController::step(const MissileDetails& missile, const vector<const TankState*>& tanks){
-	if(timer > 0){
-		timer--;
-		return;
+
+const int MIN_HOMING_TIME = 20;
+const int MAX_HOMING_TIME = 60;
+const int HOMING_TIME_STEP = 3;
+
+bool HomingMissileController::step(const MissileDetails& missile, const vector<const TankState*>& tanks) {
+    timer--;
+	if(timer >= 0){
+		return false;
 	}
 	
 	turn_state = target_missile_turn(maze_map, missile, tanks, target);
+    
+    if(target != -1){
+        int distance = maze_map.get_direction(
+            missile.position.x, missile.position.y,
+            tanks[target]->position.x, tanks[target]->position.y
+        ).distance;
+        int homing_time = min(MIN_HOMING_TIME + distance * HOMING_TIME_STEP, MAX_HOMING_TIME);
+        if(timer < -homing_time){
+            timer = 0;
+            return true;
+        }
+    }
+    
+    return false;
 }
 
 const int MISSILE_TTL = 1200;
@@ -1058,7 +1089,9 @@ bool Missile::step(
 		}
 	}
 	
-	controller->step(state, tanks);
+	if(controller->step(state, tanks)){
+        event_listener.missile_timer(state, controller->get_target());
+    }
 	
 	if(timer > 0) timer--;
 	return timer == 0;

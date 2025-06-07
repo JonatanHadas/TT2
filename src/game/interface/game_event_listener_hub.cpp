@@ -30,6 +30,9 @@ void GameEventListenerHub::shot_deflected(ShotDetails::Type type){
     for(auto listener: listeners) listener->shot_deflected(type);
 }
 
+void GameEventListenerHub::missile_timer(const MissileDetails& missile, int target){
+    for(auto listener: listeners) listener->missile_timer(missile, target);
+}
 void GameEventListenerHub::missile_deflected(){
     for(auto listener: listeners) listener->missile_deflected();
 }

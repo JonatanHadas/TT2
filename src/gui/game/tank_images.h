@@ -26,6 +26,7 @@ struct TankImage{
 	Texture mine_off;
 	Texture ray_gun[RAY_GUN_IMAGE_CNT];
 	Texture death_ray;
+    Texture broadcast;
     Texture icon;
 };
 

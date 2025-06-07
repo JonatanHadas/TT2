@@ -28,27 +28,28 @@ TankSourceImage register_tank_image(const string name){
 
 #define TANK "tank/"
 
-const TankSourceImage BODY = register_tank_image(TANK "body");
-const TankSourceImage CANNON = register_tank_image(TANK "cannon");
-const TankSourceImage GATLING[] = {
+static const TankSourceImage BODY = register_tank_image(TANK "body");
+static const TankSourceImage CANNON = register_tank_image(TANK "cannon");
+static const TankSourceImage GATLING[] = {
 	register_tank_image(TANK "gatling0"),
 	register_tank_image(TANK "gatling1"),
 	register_tank_image(TANK "gatling2"),
 };
-const TankSourceImage LASER_GUN = register_tank_image(TANK "lasergun");
-const TankSourceImage THICK_CANNON = register_tank_image(TANK "thick_cannon");
-const TankSourceImage LAUNCHER = register_tank_image(TANK "launcher");
-const TankSourceImage MISSILE = register_tank_image(TANK "missile");
-const TankSourceImage MINE_ON = register_tank_image(TANK "mine_on");
-const TankSourceImage MINE_OFF = register_tank_image(TANK "mine_off");
-const TankSourceImage RAY_GUN[] = {
+static const TankSourceImage LASER_GUN = register_tank_image(TANK "lasergun");
+static const TankSourceImage THICK_CANNON = register_tank_image(TANK "thick_cannon");
+static const TankSourceImage LAUNCHER = register_tank_image(TANK "launcher");
+static const TankSourceImage MISSILE = register_tank_image(TANK "missile");
+static const TankSourceImage MINE_ON = register_tank_image(TANK "mine_on");
+static const TankSourceImage MINE_OFF = register_tank_image(TANK "mine_off");
+static const TankSourceImage RAY_GUN[] = {
 	register_tank_image(TANK "raygun0"),
 	register_tank_image(TANK "raygun1"),
 	register_tank_image(TANK "raygun2"),
 	register_tank_image(TANK "raygun3"),
 };
-const TankSourceImage DEATH_RAY = register_tank_image(TANK "deathray");
-const TankSourceImage ICON = register_tank_image(TANK "icon");
+static const TankSourceImage DEATH_RAY = register_tank_image(TANK "deathray");
+static const TankSourceImage BROADCAST = register_tank_image(TANK "broadcast");
+static const TankSourceImage ICON = register_tank_image(TANK "icon");
 
 class BaseTankTexture : public TankTexture{
 	Texture get_image(SDL_Renderer* renderer, const TankSourceImage& source) const{
@@ -112,6 +113,7 @@ public:
 				get_image(renderer, RAY_GUN[3]),
 			},
 			.death_ray = get_image(renderer, DEATH_RAY),
+            .broadcast = get_image(renderer, BROADCAST),
             .icon = get_image(renderer, ICON)
 		};
 	}

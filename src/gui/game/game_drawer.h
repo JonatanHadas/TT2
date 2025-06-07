@@ -62,6 +62,7 @@ public:
 	Texture& get_texture() const;
     
     void mine_placed(const MineDetails& mine);
+    void missile_timer(const MissileDetails& missile, int target);
 };
 
 class GameDrawer{

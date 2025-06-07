@@ -662,7 +662,7 @@ const int MINE_PLACE_TIME = 10;
 void BoardDrawer::mine_placed(const MineDetails& mine){
     SDL_Rect rect;
     rect.w = rect.h = 2 * MINE_SIZE * DRAW_SCALE;
-    Point tank_position = view->get_states()[mine.owner].state.position;
+    const auto& tank_position = view->get_states()[mine.owner].state.position;
     rect.x = DRAW_SCALE * (WALL_WIDTH + tank_position.x) - rect.w/2;
     rect.y = DRAW_SCALE * (WALL_WIDTH + tank_position.y) - rect.h/2;
     
@@ -679,6 +679,33 @@ void BoardDrawer::mine_placed(const MineDetails& mine){
         COLOR_NONE,
         &end
     ));
+}
+
+const int BROADCAST_TIME = 20;
+const Number BROADCAST_SIZE = 1;
+
+void BoardDrawer::missile_timer(const MissileDetails& missile, int target){
+    if(target != -1) return;
+    
+    const auto& tank_position = view->get_states()[missile.owner].state.position;
+    SDL_Rect rect;
+    rect.w = rect.h = 0;
+    rect.x = DRAW_SCALE * (WALL_WIDTH + tank_position.x);
+    rect.y = DRAW_SCALE * (WALL_WIDTH + tank_position.y);
+    
+    int final_size = DRAW_SCALE * BROADCAST_SIZE;
+    
+    SDL_Point end = { .x = rect.x - final_size, .y = rect.y - final_size };
+    
+    background_effects.add_effect(make_unique<RotatedFadeout>(
+        tank_images[missile.owner].broadcast,
+        rect,
+        BROADCAST_TIME,
+        angle(missile.position - tank_position) - 90, SDL_FLIP_NONE,
+        COLOR_NONE,
+        &end,
+        2*final_size, 2*final_size
+    ));    
 }
 
 Texture& BoardDrawer::get_texture() const{

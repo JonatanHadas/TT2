@@ -450,11 +450,13 @@ static void get_laser_guide_vertices(const vector<TimePoint>& collisions, Number
 }
 
 void BoardDrawer::draw_laser_guides(SDL_Renderer* renderer){
+    auto states = view->get_states();
+
     vector<const TankState*> tanks;
-    for(const auto& tank: view->get_states()) tanks.push_back(&tank.state);
+    for(const auto& tank: states) tanks.push_back(&tank.state);
     
-    for(int i = 0; i < view->get_states().size(); i++){
-        const auto& tank = view->get_states()[i];
+    for(int i = 0; i < states.size(); i++){
+        const auto& tank = states[i];
         if(
             tank.upgrade == nullptr ||
             tank.upgrade->type != Upgrade::Type::LASER ||

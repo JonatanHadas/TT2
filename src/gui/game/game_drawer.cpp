@@ -1,5 +1,8 @@
 #include "game_drawer.h"
 #include "upgrade_images.h"
+#include "shard_effect.h"
+
+#include "../../utils/utils.h"
 
 #include "../utils/utils.h"
 
@@ -752,6 +755,8 @@ void BoardDrawer::draw(SDL_Renderer* renderer){
 		draw_death_rays(renderer);
 		draw_tanks(renderer);
 		draw_missiles(renderer);
+        smoke_effects.draw(renderer);
+        shard_effects.draw(renderer);
 	});
 }
 
@@ -765,6 +770,8 @@ void BoardDrawer::step(){
     time++;
     background_effects.step();
     mine_effects.step();
+    smoke_effects.step();
+    shard_effects.step();
     
     for(const auto& missile: view->get_missiles()){
         Point start = missile.state.position - (missile.state.direction * MISSILE_LENGTH / 2);
@@ -802,6 +809,29 @@ void BoardDrawer::step(){
 }
 
 const int MINE_PLACE_TIME = 10;
+
+void BoardDrawer::round_started(){
+    background_effects.clear();
+    mine_effects.clear();
+    smoke_effects.clear();
+    shard_effects.clear();
+}
+
+static const int MIN_SHARD_NUMBER = 7;
+static const int MAX_SHARD_NUMBER = 10;
+
+void BoardDrawer::player_died(int player){
+    int num = rand_range(MIN_SHARD_NUMBER, MAX_SHARD_NUMBER + 1);
+    auto start = (view->get_states()[player].state.position + Point({ .x = WALL_WIDTH, .y = WALL_WIDTH })) * DRAW_SCALE;
+
+    for(int i = 0; i < num; i++){
+        shard_effects.add_effect(make_unique<ShardEffect>(
+            start, DRAW_SCALE,
+            tank_images[player],
+            *circle_texture, smoke_effects
+        ));
+    }
+}
 
 void BoardDrawer::mine_placed(const MineDetails& mine){
     SDL_Rect rect;

@@ -12,6 +12,9 @@ void GameEventListenerHub::clear_listeners(){
 	listeners.clear();
 }
 
+void GameEventListenerHub::round_started(){
+    for(auto listener: listeners) listener->round_started();
+}
 void GameEventListenerHub::player_died(int player){
     for(auto listener: listeners) listener->player_died(player);
 }

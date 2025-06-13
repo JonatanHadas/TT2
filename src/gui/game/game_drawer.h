@@ -52,7 +52,7 @@ class BoardDrawer : public GameEventListener{
 	void draw_death_rays(SDL_Renderer* renderer);
 	void draw_mines(SDL_Renderer* renderer);
     
-    EffectsManager background_effects, mine_effects;
+    EffectsManager background_effects, mine_effects, smoke_effects, shard_effects;
 public:
 	BoardDrawer(GameView* view, const GameSettings& settings);
 	
@@ -63,6 +63,8 @@ public:
 	
 	Texture& get_texture() const;
     
+    void round_started();
+    void player_died(int player);
     void mine_placed(const MineDetails& mine);
     void missile_timer(const MissileDetails& missile, int target);
 };

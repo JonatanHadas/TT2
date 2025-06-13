@@ -42,6 +42,8 @@ void Game::new_round(){
 	for(auto& tank: tanks){
 		tank.reset(round->get_maze().get_w(), round->get_maze().get_h());
 	}
+    
+    round_started();
 };
 
 bool Game::is_over() const{

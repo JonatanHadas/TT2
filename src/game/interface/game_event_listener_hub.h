@@ -14,6 +14,7 @@ public:
 	void remove_listener(GameEventListener* listener);
 	void clear_listeners();
 
+    void round_started();
     void player_died(int player);
     
     void upgrade_spawned();

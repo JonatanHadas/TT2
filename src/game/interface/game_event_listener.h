@@ -5,6 +5,7 @@
 
 class GameEventListener{
 public:
+    virtual void round_started() {};
     virtual void player_died(int player) {};
     
     virtual void upgrade_spawned() {};

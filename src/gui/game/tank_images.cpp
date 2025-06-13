@@ -49,6 +49,7 @@ static const TankSourceImage RAY_GUN[] = {
 };
 static const TankSourceImage DEATH_RAY = register_tank_image(TANK "deathray");
 static const TankSourceImage BROADCAST = register_tank_image(TANK "broadcast");
+static const TankSourceImage SHARDS = register_tank_image(TANK "shards");
 static const TankSourceImage ICON = register_tank_image(TANK "icon");
 
 class BaseTankTexture : public TankTexture{
@@ -114,6 +115,7 @@ public:
 			},
 			.death_ray = get_image(renderer, DEATH_RAY),
             .broadcast = get_image(renderer, BROADCAST),
+            .shards = get_image(renderer, SHARDS),
             .icon = get_image(renderer, ICON)
 		};
 	}

@@ -16,6 +16,7 @@ public:
 
     void round_started();
     void player_died(int player);
+    void player_stuck(int player, const Number& friction);
     
     void upgrade_spawned();
     void upgrade_taken();

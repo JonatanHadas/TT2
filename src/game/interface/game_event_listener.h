@@ -7,6 +7,7 @@ class GameEventListener{
 public:
     virtual void round_started() {};
     virtual void player_died(int player) {};
+    virtual void player_stuck(int player, const Number& friction) {};
     
     virtual void upgrade_spawned() {};
     virtual void upgrade_taken() {};

@@ -5,7 +5,7 @@
 
 #include "../data/game_objects.h"
 
-void advance_tank(TankState& tank, const Maze& maze);
+bool advance_tank(TankState& tank, const Maze& maze, Number& friction);
 
 int advance_shot(
 	ShotDetails& shot,

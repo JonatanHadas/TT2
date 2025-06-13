@@ -18,6 +18,9 @@ void GameEventListenerHub::round_started(){
 void GameEventListenerHub::player_died(int player){
     for(auto listener: listeners) listener->player_died(player);
 }
+void GameEventListenerHub::player_stuck(int player, const Number& friction){
+    for(auto listener: listeners) listener->player_stuck(player, friction);
+}
 
 void GameEventListenerHub::upgrade_spawned(){
     for(auto listener: listeners) listener->upgrade_spawned();

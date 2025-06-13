@@ -118,7 +118,7 @@ vector<Collision> get_tank_collisions(const TankState& tank, const Maze& maze){
 
 const Number EPSILON = Number(1) / 10000;
 
-void advance_tank(TankState& tank, const Maze& maze){
+bool advance_tank(TankState& tank, const Maze& maze, Number& friction){
 	int turn_state = (tank.key_state.right ? 1 : 0) - (tank.key_state.left ? 1 : 0);
 
 	if(turn_state){
@@ -154,6 +154,7 @@ void advance_tank(TankState& tank, const Maze& maze){
 		tank.key_state.back ? TANK_REVERSE_SPEED : Number(0)
 	);
 
+    bool stuck = false;
 	if(speed != 0){
 		Point previous_direction = tank.direction;
 		Point previous_position = tank.position;
@@ -162,18 +163,26 @@ void advance_tank(TankState& tank, const Maze& maze){
 
 		auto collisions = get_tank_collisions(tank, maze);
 		if(!collisions.empty()){
+            stuck = true;
 			for(auto& collision: collisions) collision.depth += EPSILON;
 
 			if(collision_rotate(collisions, tank.position, tank.direction, 2*TURN_SIN)){
 				normalize(tank.direction);
 				collisions = get_tank_collisions(tank, maze);
+
+                friction = cross(tank.direction, previous_direction) / (2*TURN_SIN);
+                if(friction < 0) friction = -friction;
+                friction *= speed;
 			}
 		}
 		if(!collisions.empty()){
+            stuck = true;
+            friction = speed;
 			tank.direction = previous_direction;
 			tank.position = previous_position;
 		}
 	}
+    return stuck;
 }
 
 int advance_shot(

@@ -65,6 +65,7 @@ public:
     
     void round_started();
     void player_died(int player);
+    void player_stuck(int player, const Number& friction);
     void mine_placed(const MineDetails& mine);
     void missile_timer(const MissileDetails& missile, int target);
 };

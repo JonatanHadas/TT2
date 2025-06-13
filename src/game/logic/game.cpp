@@ -899,16 +899,19 @@ void Tank::advance(Round& round){
 
 	if(!state.alive) return;
 
+    bool stuck = false;
+    Number friction = 0;
 	if(upgrade != nullptr){
 		if(upgrade->allow_moving()){
-			advance_tank(state, game.get_maze());
+			stuck = advance_tank(state, game.get_maze(), friction);
 		}
 		if(upgrade->step(state, previous_keys, round)) upgrade = nullptr;
 	}
 	else{
-		advance_tank(state, game.get_maze());
+		stuck = advance_tank(state, game.get_maze(), friction);
 		shot_manager->step(state, previous_keys, round);
 	}
+    if(stuck) game.player_stuck(index, friction);
 }
 
 void Tank::kill(){

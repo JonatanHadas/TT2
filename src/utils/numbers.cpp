@@ -131,41 +131,41 @@ Number operator/(double num1, Number num2){
 	return Number((num1 * SCALE * SCALE)/num2.scaled_value, 0);
 }
 
-bool Number::operator<(Number other){
+bool Number::operator<(Number other) const{
 	return scaled_value < other.scaled_value;
 }
-bool Number::operator<=(Number other){
+bool Number::operator<=(Number other) const{
 	return scaled_value <= other.scaled_value;
 }
-bool Number::operator>(Number other){
+bool Number::operator>(Number other) const{
 	return scaled_value > other.scaled_value;
 }
-bool Number::operator>=(Number other){
+bool Number::operator>=(Number other) const{
 	return scaled_value >= other.scaled_value;
 }
-bool Number::operator==(Number other){
+bool Number::operator==(Number other) const{
 	return scaled_value == other.scaled_value;
 }
-bool Number::operator!=(Number other){
+bool Number::operator!=(Number other) const{
 	return scaled_value != other.scaled_value;
 }
 
-bool Number::operator<(int other){
+bool Number::operator<(int other) const{
 	return *this < Number(other);
 }
-bool Number::operator<=(int other){
+bool Number::operator<=(int other) const{
 	return *this <= Number(other);
 }
-bool Number::operator>(int other){
+bool Number::operator>(int other) const{
 	return *this > Number(other);
 }
-bool Number::operator>=(int other){
+bool Number::operator>=(int other) const{
 	return *this >= Number(other);
 }
-bool Number::operator==(int other){
+bool Number::operator==(int other) const{
 	return *this == Number(other);
 }
-bool Number::operator!=(int other){
+bool Number::operator!=(int other) const{
 	return *this != Number(other);
 }
 

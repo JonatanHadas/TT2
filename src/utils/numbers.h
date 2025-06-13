@@ -68,19 +68,19 @@ public:
 	Number& operator *=(double other);
 	Number& operator /=(double other);
 	
-	bool operator<(Number other);
-	bool operator<=(Number other);
-	bool operator>(Number other);
-	bool operator>=(Number other);
-	bool operator==(Number other);
-	bool operator!=(Number other);
+	bool operator<(Number other) const;
+	bool operator<=(Number other) const;
+	bool operator>(Number other) const;
+	bool operator>=(Number other) const;
+	bool operator==(Number other) const;
+	bool operator!=(Number other) const;
 
-	bool operator<(int other);
-	bool operator<=(int other);
-	bool operator>(int other);
-	bool operator>=(int other);
-	bool operator==(int other);
-	bool operator!=(int other);
+	bool operator<(int other) const;
+	bool operator<=(int other) const;
+	bool operator>(int other) const;
+	bool operator>=(int other) const;
+	bool operator==(int other) const;
+	bool operator!=(int other) const;
 	
 	operator int() const;
 	operator double() const;

@@ -833,6 +833,37 @@ void BoardDrawer::player_died(int player){
     }
 }
 
+static const Number DUST_RADIUS = Number(1)/30;
+static const Number DUST_DISTANCE = Number(10);
+static const int DUST_TTL = 10;
+static const SDL_Color DUST_COLOR = { .r = 128, .g = 128, .b = 128, .a = 128 };
+
+void BoardDrawer::player_stuck(int player, const Number& friction){
+    const auto& tank = view->get_states()[player].state;
+    
+    int sign = (friction > 0) ? 1 : -1;
+    auto start = tank.position - tank.direction * sign * (TANK_LENGTH/2 - DUST_RADIUS);
+    start += Point({ .x = -tank.direction.y, .y = tank.direction.x }) * (TANK_WIDTH/2 - DUST_RADIUS) * Number::random(-1,1);
+    
+    auto end = start - tank.direction * DUST_DISTANCE * friction;
+    
+    SDL_Rect rect;
+    rect.h = rect.w = 2 * DRAW_SCALE * DUST_RADIUS;
+    rect.x = DRAW_SCALE * (WALL_WIDTH + start.x) - rect.w/2;
+    rect.y = DRAW_SCALE * (WALL_WIDTH + start.y) - rect.h/2;
+    
+    SDL_Point end_pos = {
+        .x = DRAW_SCALE * (WALL_WIDTH + end.x) - rect.w/2,
+        .y = DRAW_SCALE * (WALL_WIDTH + end.y) - rect.h/2
+    };
+    
+    background_effects.add_effect(make_unique<SimpleFadeout>(
+        *circle_texture, rect,
+        DUST_TTL, DUST_COLOR,
+        &end_pos
+    ));
+}
+
 void BoardDrawer::mine_placed(const MineDetails& mine){
     SDL_Rect rect;
     rect.w = rect.h = 2 * MINE_SIZE * DRAW_SCALE;

@@ -64,7 +64,14 @@ vector<MineCompleteState> GameExtrapolator::get_mines() const{
     return {};
 }
 vector<DeathRayState> GameExtrapolator::get_death_rays() const{
-    return {};
+	vector<DeathRayState> death_rays;
+	for(const auto& [id, death_ray]: round->get_death_rays()){
+		death_rays.push_back({
+			.path = death_ray->path,
+			.timer = get_time() - death_ray->start_time,
+		});
+	}
+	return death_rays;
 }
 
 const set<unique_ptr<Upgrade>> NULL_UPGRADES;
@@ -127,6 +134,14 @@ void GameExtrapolator::on_upgrade_taken(const Upgrade& upgrade){
 void GameExtrapolator::on_shot_added(int shot_id, int time, const ShotDetails& shot){
     round->add_shot(shot_id, make_unique<ShotExtrapolator>(time, shot));
 }
+void GameExtrapolator::on_death_ray_added(int death_ray_id, int time, const DeathRayPath& death_ray){
+    round->add_death_ray(death_ray_id, make_unique<DeathRayData>(DeathRayData({
+        .path = death_ray,
+        .start_time = time
+    })));
+    death_ray_fired();
+}
+
 
 void GameExtrapolator::on_explosion(int time, const vector<ShrapnelDetails>& shrapnels){
     for(const auto& shrapnel: shrapnels){
@@ -136,6 +151,9 @@ void GameExtrapolator::on_explosion(int time, const vector<ShrapnelDetails>& shr
 
 void GameExtrapolator::on_shot_removed(int shot_id){
     round->remove_shot(shot_id);
+}
+void GameExtrapolator::on_death_ray_removed(int death_ray_id){
+    round->remove_death_ray(death_ray_id);
 }
 
 TankCompleteState TankSnapshot::for_view() const{
@@ -367,6 +385,16 @@ void RoundExtrapolator::advance(){
 	for(auto shrapnel: removed_shrapnel){
 		shrapnels.erase(*shrapnel);
 	}
+    
+	vector<int> removed_death_rays;
+	for(const auto& [id, death_ray]: death_rays){
+		if(death_ray->start_time + DEATH_RAY_TTL <= time){
+			removed_death_rays.push_back(id);
+		}
+	}
+	for(int death_ray_id: removed_death_rays){
+		remove_death_ray(death_ray_id);
+	}
 }
 
 int RoundExtrapolator::get_time() const{
@@ -407,4 +435,14 @@ void RoundExtrapolator::add_shrapnel(unique_ptr<ShrapnelExtrapolator>&& shrapnel
 }
 const set<unique_ptr<ShrapnelExtrapolator>>& RoundExtrapolator::get_shrapnels() const{
     return shrapnels;
+}
+
+void RoundExtrapolator::add_death_ray(int id, unique_ptr<DeathRayData>&& death_ray){
+    death_rays.insert(make_pair(id, move(death_ray)));
+}
+void RoundExtrapolator::remove_death_ray(int id){
+    if(death_rays.count(id)) death_rays.erase(id);
+}
+const map<int, const unique_ptr<DeathRayData>>& RoundExtrapolator::get_death_rays() const{
+    return death_rays;
 }

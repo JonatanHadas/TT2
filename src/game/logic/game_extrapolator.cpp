@@ -54,7 +54,11 @@ vector<MissileState> GameExtrapolator::get_missiles() const{
     return {};
 }
 vector<const ShrapnelState*> GameExtrapolator::get_shrapnels() const{
-    return {};
+	vector<const ShrapnelState*> shrapnels;
+	for(const auto& shrapnel: round->get_shrapnels()){
+		shrapnels.push_back(&shrapnel->get_state());
+	}
+	return shrapnels;
 }
 vector<MineCompleteState> GameExtrapolator::get_mines() const{
     return {};
@@ -122,6 +126,12 @@ void GameExtrapolator::on_upgrade_taken(const Upgrade& upgrade){
 
 void GameExtrapolator::on_shot_added(int shot_id, int time, const ShotDetails& shot){
     round->add_shot(shot_id, make_unique<ShotExtrapolator>(time, shot));
+}
+
+void GameExtrapolator::on_explosion(int time, const vector<ShrapnelDetails>& shrapnels){
+    for(const auto& shrapnel: shrapnels){
+        round->add_shrapnel(make_unique<ShrapnelExtrapolator>(time, shrapnel, get_maze()));
+    }
 }
 
 void GameExtrapolator::on_shot_removed(int shot_id){
@@ -318,6 +328,21 @@ const vector<TimePoint>& ShotExtrapolator::get_path() const{
     return path;
 }
 
+ShrapnelExtrapolator::ShrapnelExtrapolator(int time, const ShrapnelDetails& details, const Maze& maze) :
+    start_time(time), state({
+        .details = details,
+        .collision =  get_shrapnel_wall_collision(details, maze),
+		.timer = 0
+    }) {}
+
+bool ShrapnelExtrapolator::advance(int target_time){
+    state.timer = target_time - start_time;
+    return state.timer > SHRAPNEL_TTL;
+}
+const ShrapnelState& ShrapnelExtrapolator::get_state() const{
+    return state;
+}
+
 
 RoundExtrapolator::RoundExtrapolator(GameExtrapolator& game, const Maze& maze)
     : game(game), time(0), target_time(0), maze(maze) {}
@@ -334,6 +359,14 @@ void RoundExtrapolator::advance(){
     for(auto& [id, shot]: shots){
         if(shot->advance(time, maze, game)) removed_shots.insert(id);
     }
+
+	vector<const unique_ptr<ShrapnelExtrapolator>*> removed_shrapnel;
+	for(const auto& shrapnel: shrapnels){
+		if(shrapnel->advance(time)) removed_shrapnel.push_back(&shrapnel);
+	}
+	for(auto shrapnel: removed_shrapnel){
+		shrapnels.erase(*shrapnel);
+	}
 }
 
 int RoundExtrapolator::get_time() const{
@@ -367,4 +400,11 @@ void RoundExtrapolator::remove_shot(int id){
 }
 const map<int, unique_ptr<ShotExtrapolator>>& RoundExtrapolator::get_shots() const{
     return shots;
+}
+
+void RoundExtrapolator::add_shrapnel(unique_ptr<ShrapnelExtrapolator>&& shrapnel){
+    shrapnels.insert(move(shrapnel));
+}
+const set<unique_ptr<ShrapnelExtrapolator>>& RoundExtrapolator::get_shrapnels() const{
+    return shrapnels;
 }

@@ -57,6 +57,8 @@ public:
 
     void on_shot_added(int shot_id, int time, const ShotDetails& shot);
 
+    void on_explosion(int time, const vector<ShrapnelDetails>& shrapnels);
+
 	void on_shot_removed(int shot_id);
 };
 
@@ -105,6 +107,16 @@ public:
     const vector<TimePoint>& get_path() const;
 };
 
+class ShrapnelExtrapolator{
+    ShrapnelState state;
+    const int start_time;
+public:
+    ShrapnelExtrapolator(int time, const ShrapnelDetails& details, const Maze& maze);
+    
+    bool advance(int target_time);
+    const ShrapnelState& get_state() const;
+};
+
 class RoundExtrapolator{
     const Maze maze;
     GameExtrapolator& game;
@@ -115,6 +127,7 @@ class RoundExtrapolator{
 
     map<int, unique_ptr<ShotExtrapolator>> shots;
     set<int> removed_shots;
+    set<unique_ptr<ShrapnelExtrapolator>> shrapnels;
 public:
     RoundExtrapolator(GameExtrapolator& game, const Maze& maze);
     
@@ -130,6 +143,9 @@ public:
     void add_shot(int id, unique_ptr<ShotExtrapolator>&& shot);
     void remove_shot(int id);
     const map<int, unique_ptr<ShotExtrapolator>>& get_shots() const;
+
+    void add_shrapnel(unique_ptr<ShrapnelExtrapolator>&& shrapnel);
+	const set<unique_ptr<ShrapnelExtrapolator>>& get_shrapnels() const;
 };
 
 #endif

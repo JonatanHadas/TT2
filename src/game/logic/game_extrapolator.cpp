@@ -39,7 +39,16 @@ vector<TankCompleteState> GameExtrapolator::get_states() const{
     return states;
 }
 vector<ShotPath> GameExtrapolator::get_shots() const{
-    return {};
+	vector<ShotPath> shots;
+	for(const auto& [id, shot]: round->get_shots()){
+		shots.push_back(ShotPath({
+			.id=id,
+			.state=shot->get_state(),
+			.path=shot->get_path()
+		}))	;
+	}
+
+	return shots;
 }
 vector<MissileState> GameExtrapolator::get_missiles() const{
     return {};
@@ -111,6 +120,13 @@ void GameExtrapolator::on_upgrade_taken(const Upgrade& upgrade){
     upgrade_taken();
 }
 
+void GameExtrapolator::on_shot_added(int shot_id, int time, const ShotDetails& shot){
+    round->add_shot(shot_id, make_unique<ShotExtrapolator>(time, shot));
+}
+
+void GameExtrapolator::on_shot_removed(int shot_id){
+    round->remove_shot(shot_id);
+}
 
 TankCompleteState TankSnapshot::for_view() const{
     return {
@@ -275,6 +291,34 @@ void TankExtrapolator::advance(){
 }
 
 
+ShotExtrapolator::ShotExtrapolator(int time, const ShotDetails& state) : time(time), state(state) {}
+
+bool ShotExtrapolator::advance(int target_time, const Maze& maze, GameEventListener& event_listener){
+    path.clear();
+    
+    bool deflected = false;
+    int tank = -1;
+    while(time < target_time && state.timer != 0){
+        time++;
+        int prev_size = path.size();
+        advance_shot(state, maze, {}, tank, path);
+        if(path.size() - prev_size > 1) deflected = true;
+        
+        if(state.timer > 0) state.timer--;
+    }
+    if(deflected) event_listener.shot_deflected(state.type);
+    
+    return state.timer == 0;
+}
+
+const ShotDetails& ShotExtrapolator::get_state() const{
+    return state;
+}
+const vector<TimePoint>& ShotExtrapolator::get_path() const{
+    return path;
+}
+
+
 RoundExtrapolator::RoundExtrapolator(GameExtrapolator& game, const Maze& maze)
     : game(game), time(0), target_time(0), maze(maze) {}
     
@@ -283,6 +327,13 @@ void RoundExtrapolator::allow_step(){
 }
 void RoundExtrapolator::advance(){
     time = target_time;
+    
+    for(int id: removed_shots){
+        remove_shot(id);
+    }
+    for(auto& [id, shot]: shots){
+        if(shot->advance(time, maze, game)) removed_shots.insert(id);
+    }
 }
 
 int RoundExtrapolator::get_time() const{
@@ -305,4 +356,15 @@ void RoundExtrapolator::remove_upgrade(const Upgrade& upgrade){
 }
 const set<unique_ptr<Upgrade>>& RoundExtrapolator::get_upgrades() const{
     return upgrades;
+}
+
+void RoundExtrapolator::add_shot(int id, unique_ptr<ShotExtrapolator>&& shot){
+    game.shot_fired(shot->get_state().type);
+    shots.insert(make_pair(id, move(shot)));
+}
+void RoundExtrapolator::remove_shot(int id){
+    if(shots.count(id)) shots.erase(id);
+}
+const map<int, unique_ptr<ShotExtrapolator>>& RoundExtrapolator::get_shots() const{
+    return shots;
 }

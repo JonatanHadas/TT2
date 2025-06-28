@@ -2,6 +2,7 @@
 #define _GAME_EXTRAPOLATOR_H
 
 #include <deque>
+#include <map>
 
 using namespace std;
 
@@ -53,6 +54,10 @@ public:
 
     void on_upgrade_added(const Upgrade& upgrade);
     void on_upgrade_taken(const Upgrade& upgrade);
+
+    void on_shot_added(int shot_id, int time, const ShotDetails& shot);
+
+	void on_shot_removed(int shot_id);
 };
 
 struct TankSnapshot{
@@ -87,6 +92,19 @@ public:
     void advance();
 };
 
+class ShotExtrapolator{
+    int time;
+    ShotDetails state;
+    vector<TimePoint> path;
+public:
+    ShotExtrapolator(int time, const ShotDetails& state);
+    
+    bool advance(int target_time, const Maze& maze, GameEventListener& event_listener);
+
+    const ShotDetails& get_state() const;
+    const vector<TimePoint>& get_path() const;
+};
+
 class RoundExtrapolator{
     const Maze maze;
     GameExtrapolator& game;
@@ -94,6 +112,9 @@ class RoundExtrapolator{
     int time;
     
     set<unique_ptr<Upgrade>> upgrades;    
+
+    map<int, unique_ptr<ShotExtrapolator>> shots;
+    set<int> removed_shots;
 public:
     RoundExtrapolator(GameExtrapolator& game, const Maze& maze);
     
@@ -105,6 +126,10 @@ public:
     void add_upgrade(const Upgrade& upgrade);
     void remove_upgrade(const Upgrade& upgrade);
     const set<unique_ptr<Upgrade>>& get_upgrades() const;
+    
+    void add_shot(int id, unique_ptr<ShotExtrapolator>&& shot);
+    void remove_shot(int id);
+    const map<int, unique_ptr<ShotExtrapolator>>& get_shots() const;
 };
 
 #endif

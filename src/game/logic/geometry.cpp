@@ -53,7 +53,7 @@ const int MINE_START_TIME = 10;
 
 const Number DEATH_RAY_WIDTH = Number(1)/20;
 const int DEATH_RAY_LOAD_TIME = 60;
-
+const int DEATH_RAY_TTL = 30;
 
 Point rotate(const Point& direction, const Point& rotation) {
 	return {

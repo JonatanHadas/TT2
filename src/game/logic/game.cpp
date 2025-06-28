@@ -881,6 +881,7 @@ bool DeathRayManager::step(
 			)));
 			break;
 		case 2:
+            state.timer--;
 			if(round.get_death_ray(death_ray) == nullptr) return true;
 			break;
 		}
@@ -1241,8 +1242,6 @@ MineState Mine::get_state() const{
 	if(pressed) return MineState::PRESSED;
 	return MineState::INACTIVE;
 }
-
-const int DEATH_RAY_TTL = 30;
 
 DeathRay::DeathRay(DeathRayPath&& path) : path(path), timer(DEATH_RAY_TTL) {}
 

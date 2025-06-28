@@ -1,5 +1,6 @@
 #include "game_extrapolator.h"
 
+#include "geometry.h"
 #include "logic.h"
 
 GameExtrapolator::GameExtrapolator(int team_num, int tank_num) : 
@@ -164,25 +165,94 @@ void TankExtrapolator::update(int update_time, TankSnapshot&& state){
     }
     
     valid = states.empty();
+    if(
+        state.upgrade && state.upgrade->type == Upgrade::Type::DEATH_RAY && state.upgrade->state == 1 && 
+        (
+            !states.front().upgrade ||
+            states.front().upgrade->type != Upgrade::Type::DEATH_RAY ||
+            states.front().upgrade->state != 1
+        )
+    ){
+        game.death_ray_loading();
+    }
+
     states.front() = move(state);
 }
 const TankSnapshot& TankExtrapolator::get_state() const{
     return states.back();
 }
 
-static bool step_tank(TankSnapshot& state, const Maze& maze, Number& friction){
-    if(!state.state.alive) return false;
-    return advance_tank(state.state, maze, friction);
+static void step_tank(TankSnapshot& state, GameExtrapolator& game, const KeyState& prev_keys, int index){
+    if(!state.state.alive) return;
+    if(state.upgrade){
+        switch(state.upgrade->type){
+		case Upgrade::Type::GATLING:
+            if(state.upgrade->state) {
+                state.upgrade->timer++;
+                if(!state.state.key_state.shoot) state.upgrade = nullopt;
+            }
+            else{
+                if(state.state.key_state.shoot && !prev_keys.shoot) state.upgrade->state = 1;
+            }
+            break;
+		case Upgrade::Type::LASER:
+            if(state.state.key_state.shoot && !prev_keys.shoot) state.upgrade = nullopt;
+            break;
+		case Upgrade::Type::BOMB:
+            if(state.state.key_state.shoot && !prev_keys.shoot){
+                if(state.upgrade->state) state.upgrade = nullopt;
+                else state.upgrade->state = 1;
+            }
+            break;
+		case Upgrade::Type::HOMING_MISSILE:
+            if(state.state.key_state.shoot && !prev_keys.shoot && !state.upgrade->state)
+                state.upgrade->state = 1;
+            break;
+		case Upgrade::Type::MINES:
+            break;
+		case Upgrade::Type::RC_MISSILE:
+            if(state.upgrade->state) return;
+            else if(state.state.key_state.shoot && !prev_keys.shoot) state.upgrade->state = 1;
+            break;
+		case Upgrade::Type::DEATH_RAY:
+            if(state.upgrade->timer > 0){
+                state.upgrade->timer--;
+                if(state.upgrade->state) return;
+            }
+            else{
+                switch(state.upgrade->state){
+                case 0:
+                    if(state.state.key_state.shoot && !prev_keys.shoot){
+                        state.upgrade->state = 1;
+                        state.upgrade->timer = DEATH_RAY_LOAD_TIME;
+                        if(index >= 0) game.death_ray_loading();
+                    }
+                    break;
+                case 1:
+                    state.upgrade->state = 2;
+                    return;
+                case 2:
+                    if(--state.upgrade->timer <= -DEATH_RAY_TTL) state.upgrade = nullopt;
+                    return;
+                }
+            }
+            break;
+        }
+    }
+    Number friction = 0;
+    if(advance_tank(state.state, game.get_maze(), friction) && index >= 0){
+        game.player_stuck(index, friction);
+    };
 }
 
 void TankExtrapolator::advance(){
-    Number friction = 0;
     if(!valid){
         for(int i = 1; i < states.size(); i++){
             auto state = states[i - 1];
-            step_tank(state, game.get_maze(), friction);
 
             if(playable) state.state.key_state = states[i].state.key_state;
+            step_tank(state, game, states[i - 1].state.key_state, -1);
+
             
             if(state == states[i]) break;
             states[i] = state;
@@ -190,14 +260,14 @@ void TankExtrapolator::advance(){
     }
     valid = true;
     
-    bool stuck = false;
     while(time < game.get_time()){
-        states.push_back(states.back());
-        states.back().state.key_state = next_keys;
-        stuck = step_tank(states.back(), game.get_maze(), friction);
         time++;
+        states.push_back(states.back());
+
+        auto prev_keys = states.back().state.key_state;
+        states.back().state.key_state = next_keys;
+        step_tank(states.back(), game, prev_keys, time < game.get_time() ? -1 : index);
     }
-    if(stuck) game.player_stuck(index, friction);
 
     while(states.size() > 1 && !states.front().state.alive){
         states.pop_front();
@@ -206,7 +276,7 @@ void TankExtrapolator::advance(){
 
 
 RoundExtrapolator::RoundExtrapolator(GameExtrapolator& game, const Maze& maze)
-    : game(game), time(0), maze(maze) {}
+    : game(game), time(0), target_time(0), maze(maze) {}
     
 void RoundExtrapolator::allow_step(){
     target_time++;

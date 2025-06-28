@@ -47,6 +47,7 @@ extern const int MINE_START_TIME;
 
 extern const Number DEATH_RAY_WIDTH;
 extern const int DEATH_RAY_LOAD_TIME;
+extern const int DEATH_RAY_TTL;
 
 
 Point rotate(const Point& direction, const Point& rotation);

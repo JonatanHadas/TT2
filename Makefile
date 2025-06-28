@@ -77,7 +77,7 @@ HEADS_game/logic/geometry = $(DEPS_game/logic/geometry) $(DEPS_utils/utils) $(DE
 HEADS_game/logic/maze = $(DEPS_game/logic/maze) $(DEPS_utils/utils)
 HEADS_game/logic/logic = $(DEPS_game/logic/logic) $(DEPS_game/logic/geometry)
 HEADS_game/logic/game = $(DEPS_game/logic/game) $(DEPS_utils/utils) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
-HEADS_game/logic/game_extrapolator = $(DEPS_game/logic/game_extrapolator) $(DEPS_game/logic/logic)
+HEADS_game/logic/game_extrapolator = $(DEPS_game/logic/game_extrapolator) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
 
 # Setup
 

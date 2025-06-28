@@ -29,7 +29,7 @@ const Number CANNON_IMAGE_LENGTH = Number(54) / 100;
 #define RAD2DEG(x) ((x)*180 / M_PI)
 
 static inline double angle(const Point& point){
-	
+
 	return RAD2DEG(atan2((float)(double)point.x, (float)(double)-point.y));
 }
 
@@ -56,7 +56,7 @@ const SDL_Point SHRAPNEL_CENTER = {
 
 const Texture& get_cannon_image(const TankUpgradeState* upgrade, const TankImage& image){
 	if(upgrade == nullptr) return image.cannon;
-	
+
 	switch(upgrade->type){
 	case Upgrade::Type::GATLING: 
 	{
@@ -89,11 +89,11 @@ void BoardDrawer::initialize(SDL_Renderer* renderer){
 			SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET,
 			CIRCLE_RADIUS * 2, CIRCLE_RADIUS * 2
 		);
-		
+
 		circle_texture->do_with_texture(renderer, [&](){
 			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 			SDL_RenderClear(renderer);
-			
+
 			vector<SDL_Vertex> vertices;
 			vector<int> indices;
 			vertices.push_back({
@@ -118,7 +118,7 @@ void BoardDrawer::initialize(SDL_Renderer* renderer){
 				&indices[0], indices.size()
 			);
 		});
-		
+
 		SDL_SetTextureBlendMode(circle_texture->get(), SDL_BLENDMODE_BLEND);
 	}
 	if(shrapnel_texture == nullptr){
@@ -126,11 +126,11 @@ void BoardDrawer::initialize(SDL_Renderer* renderer){
 			SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET,
 			SHRAPNEL_WIDTH, SHRAPNEL_HEIGHT
 		);
-		
+
 		shrapnel_texture->do_with_texture(renderer, [&](){
 			SDL_SetRenderDrawColor(renderer, 0, 0 ,0 ,0);
 			SDL_RenderClear(renderer);
-			
+
 			SDL_Vertex vertices[] = {
 				{
 					.position = { .x = 0, .y = 0 },
@@ -148,10 +148,10 @@ void BoardDrawer::initialize(SDL_Renderer* renderer){
 					.tex_coord = { .x = 0, .y = 0 }
 				}
 			};
-			
+
 			SDL_RenderGeometry(renderer, NULL, vertices, 3, NULL, 3);
 		});
-		
+
 		SDL_SetTextureBlendMode(shrapnel_texture->get(), SDL_BLENDMODE_BLEND);
 	}
 	if(tank_images.empty()){
@@ -180,7 +180,7 @@ void BoardDrawer::resize_canvas(SDL_Renderer* renderer){
 		SDL_SetTextureBlendMode(laser_layer->get(), SDL_BLENDMODE_BLEND);
 		maze_w = view->get_maze().get_w();
 		maze_h = view->get_maze().get_h();
-        
+
         background_effects.clear();
         mine_effects.clear();
 	}
@@ -220,7 +220,7 @@ void BoardDrawer::draw_upgrades(SDL_Renderer* renderer){
 	for(const auto& upgrade: view->get_upgrades()){
 		upgrade_rect.x = DRAW_SCALE * (upgrade->x + Number(1) / 2 + WALL_WIDTH ) - upgrade_rect.w / 2;
 		upgrade_rect.y = DRAW_SCALE * (upgrade->y + Number(1) / 2 + WALL_WIDTH ) - upgrade_rect.h / 2;
-		
+
 		SDL_RenderCopyEx(
 			renderer,
 			UPGRADE_IMAGES.at(upgrade->type)->get(),
@@ -239,13 +239,13 @@ void BoardDrawer::draw_shots(SDL_Renderer* renderer){
 			{
 				SDL_Rect shot_rect;
 				shot_rect.w = shot_rect.h = DRAW_SCALE * shot.state.radius * 2;
-				
+
 				shot_rect.x = DRAW_SCALE * (shot.state.position.x + WALL_WIDTH)- shot_rect.w / 2;
 				shot_rect.y = DRAW_SCALE * (shot.state.position.y + WALL_WIDTH)- shot_rect.h / 2;
-				
+
 				SDL_SetTextureColorMod(circle_texture->get(), 0, 0, 0);
 				SDL_SetTextureAlphaMod(circle_texture->get(), 255);
-				
+
 				SDL_RenderCopy(renderer, circle_texture->get(), NULL, &shot_rect);
 			}
 			break;
@@ -262,7 +262,7 @@ void BoardDrawer::draw_shots(SDL_Renderer* renderer){
 			break;
 		}
 	}
-	
+
 	draw_lasers(renderer);
 }
 
@@ -274,7 +274,7 @@ void BoardDrawer::draw_lasers(SDL_Renderer* renderer){
 		laser_layer->do_with_texture(renderer, [&](){
 			SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
 			SDL_RenderClear(renderer);
-			
+
 			SDL_Color color;
 			color.r = laser.color.r;
 			color.g = laser.color.g;
@@ -318,7 +318,7 @@ void BoardDrawer::draw_lasers(SDL_Renderer* renderer){
 						.color = color,
 						.tex_coord = { .x = 0, .y = 0 }
 					});
-					
+
 					if(start + laser.path[i][j].time > LASER_DECAY_TIME){
 						color.a = 0;
 					}
@@ -326,7 +326,7 @@ void BoardDrawer::draw_lasers(SDL_Renderer* renderer){
 						color.a = (int)(255 * (1 - (start + laser.path[i][j].time) / LASER_DECAY_TIME));
 					}
 					last = laser.path[i][j].point;
-					
+
 					vertices.push_back({
 						.position = {
 							.x = (float)(double)(DRAW_SCALE * (WALL_WIDTH + last.x + direction.y)),
@@ -343,22 +343,22 @@ void BoardDrawer::draw_lasers(SDL_Renderer* renderer){
 						.color = color,
 						.tex_coord = { .x = 0, .y = 0 }
 					});
-					
+
 					if(start + laser.path[i][j].time > LASER_DECAY_TIME) break;
 				}
 			}
 			if(i == 0) finished_lasers.insert(id);
 			while(laser.path.size() > i) laser.path.pop_back();
-			
+
 			SDL_RenderGeometry(
 				renderer, NULL,
 				&vertices[0], vertices.size(),
 				&indices[0], indices.size()
 			);
-			
+
 			laser.start++;
 		});
-		
+
 		SDL_RenderCopy(renderer, laser_layer->get(), NULL, NULL);
 	}
 	for(int id: finished_lasers){
@@ -374,7 +374,7 @@ const int LASER_GUIDE_ALPHA = 128;
 static void get_laser_guide_vertices(const vector<TimePoint>& collisions, Number start, const TankTexture& texture, vector<SDL_Vertex>& vertices, vector<int>& indices){
     SDL_Color color = texture.random_color();
     color.a = LASER_GUIDE_ALPHA;
-    
+
     for(int i = 0; i + 1 < collisions.size(); i++){
         auto vec = collisions[i+1].point - collisions[i].point;
         Point width = {.x = -vec.y, .y = vec.x };
@@ -392,14 +392,14 @@ static void get_laser_guide_vertices(const vector<TimePoint>& collisions, Number
             if(start > -LASER_GUIDE_POINT_LENGTH){
                 auto current = collisions[i].point;
                 if(start >= 0) current += vec * start;
-                
+
                 indices.push_back(vertices.size());
                 indices.push_back(vertices.size() + 1);
                 indices.push_back(vertices.size() + 2);
                 indices.push_back(vertices.size() + 1);
                 indices.push_back(vertices.size() + 2);
                 indices.push_back(vertices.size() + 3);
-                
+
                 vertices.push_back({
                     .position = {
                         .x = (float)(double)(DRAW_SCALE * (WALL_WIDTH + current.x + width.x)),
@@ -416,7 +416,7 @@ static void get_laser_guide_vertices(const vector<TimePoint>& collisions, Number
                     .color = color,
                     .tex_coord = { .x = 0., .y = 0. }
                 });
-                
+
                 bool finished = start + LASER_GUIDE_POINT_LENGTH > current_length;
                 current = finished ? collisions[i + 1].point : current + vec * LASER_GUIDE_POINT_LENGTH;
 
@@ -454,7 +454,7 @@ void BoardDrawer::draw_laser_guides(SDL_Renderer* renderer){
 
     vector<const TankState*> tanks;
     for(const auto& tank: states) tanks.push_back(&tank.state);
-    
+
     for(int i = 0; i < states.size(); i++){
         const auto& tank = states[i];
         if(
@@ -462,24 +462,24 @@ void BoardDrawer::draw_laser_guides(SDL_Renderer* renderer){
             tank.upgrade->type != Upgrade::Type::LASER ||
             tank.upgrade->state != 0
         ) continue;
-                
+
         ShotDetails guide(
 			tank.state.position + tank.state.direction * CANNON_LENGTH,
 			tank.state.direction * LASER_GUIDE_LENGTH,
 			LASER_RADIUS, 1, ShotDetails::Type::LASER,
 			i
 		);
-        
+
         int ignored = i;
         vector<TimePoint> collisions;
         advance_shot(guide, view->get_maze(), tanks, ignored, collisions);
         collisions.push_back({ .point = guide.position, .time = 1 });
-        
+
         SDL_Color color = tank_images[i].texture.random_color();
-        
+
         vector<SDL_Vertex> vertices;
         vector<int> indices;
-        
+
         Number cycle_position = Number(time % LASER_GUIDE_CYCLE_STEPS) / LASER_GUIDE_CYCLE_STEPS;
         get_laser_guide_vertices(
             collisions,
@@ -520,20 +520,20 @@ void BoardDrawer::draw_shrapnel(SDL_Renderer* renderer){
 
 		if(fraction > shrapnel->collision) fraction = shrapnel->collision;		
 		Point position = shrapnel->details.start + shrapnel->details.distance * fraction;
-		
+
 		SDL_Rect rect;
 		rect.w = SHRAPNEL_WIDTH;
 		rect.h = SHRAPNEL_HEIGHT;
 		rect.x = DRAW_SCALE * (WALL_WIDTH + position.x) - SHRAPNEL_CENTER.x;
 		rect.y = DRAW_SCALE * (WALL_WIDTH + position.y) - SHRAPNEL_CENTER.y;
-		
+
 		int start_angle = (
 			shrapnel->details.start.x * 6716513 +
 			shrapnel->details.start.y * 3465489 +
 			shrapnel->details.distance.x * 9835691 +
 			shrapnel->details.distance.y * 3519876
 		);  // Consistent pseudo random
-		
+
 		SDL_RenderCopyEx(
 			renderer, shrapnel_texture->get(),
 			NULL, &rect,
@@ -547,17 +547,17 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 	auto tank_states = view->get_states();
 	for(int i = 0; i < tank_states.size(); i++){
 		if(!tank_states[i].state.alive) continue;
-		
+
 		Number draw_x = (tank_states[i].state.position.x + WALL_WIDTH) * DRAW_SCALE;
 		Number draw_y = (tank_states[i].state.position.y + WALL_WIDTH) * DRAW_SCALE;
 		auto direction = angle(tank_states[i].state.direction);
-		
+
 		SDL_Rect tank_rect;
 		tank_rect.w = DRAW_SCALE * TANK_WIDTH;
 		tank_rect.h = DRAW_SCALE * TANK_LENGTH;
 		tank_rect.x = draw_x - tank_rect.w / 2;
 		tank_rect.y = draw_y - tank_rect.h / 2;
-		
+
 		SDL_RenderCopyEx(
 			renderer,
 			tank_images[i].body.get(),
@@ -565,13 +565,13 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 			direction, NULL,
 			SDL_FLIP_NONE
 		);
-		
+
 		tank_rect.w = DRAW_SCALE * CANNON_IMAGE_WIDTH;
 		tank_rect.h = DRAW_SCALE * CANNON_IMAGE_LENGTH;
         if(tank_states[i].upgrade != nullptr && tank_states[i].upgrade->type == Upgrade::Type::MINES){
             tank_rect.w = tank_rect.h = 2 * DRAW_SCALE * MINE_SIZE;
         }
-        
+
 		tank_rect.x = draw_x - tank_rect.w / 2;
 		tank_rect.y = draw_y - tank_rect.h / 2;
 
@@ -585,7 +585,7 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 			direction, NULL,
 			SDL_FLIP_NONE
 		);
-		
+
 		if(tank_states[i].upgrade != nullptr){
 			switch(tank_states[i].upgrade->type){
             case Upgrade::Type::HOMING_MISSILE:
@@ -595,7 +595,7 @@ void BoardDrawer::draw_tanks(SDL_Renderer* renderer){
 				tank_rect.h = DRAW_SCALE * MISSILE_LENGTH;
 				tank_rect.x = draw_x + DRAW_SCALE * MISSILE_LAUNCHER_LENGTH * tank_states[i].state.direction.x - tank_rect.w / 2;
 				tank_rect.y = draw_y + DRAW_SCALE * MISSILE_LAUNCHER_LENGTH * tank_states[i].state.direction.y - tank_rect.h / 2;
-				
+
 				SDL_RenderCopyEx(
 					renderer,
 					tank_images[i].missile.get(),
@@ -616,7 +616,7 @@ void BoardDrawer::draw_missiles(SDL_Renderer* renderer){
 		missile_rect.h = DRAW_SCALE * MISSILE_LENGTH;
 		missile_rect.x = (missile.state.position.x + WALL_WIDTH) * DRAW_SCALE - missile_rect.w / 2;
 		missile_rect.y = (missile.state.position.y + WALL_WIDTH) * DRAW_SCALE - missile_rect.h / 2;
-		
+
 		SDL_RenderCopyEx(
 			renderer,
 			tank_images[missile.state.owner].missile.get(),
@@ -710,7 +710,7 @@ void BoardDrawer::draw_death_rays(SDL_Renderer* renderer){
 void BoardDrawer::draw_mines(SDL_Renderer* renderer){
 	for(const auto& mine: view->get_mines()){
 		Texture* mine_texture;
-		
+
 		switch(mine.state){
 			case MineState::PRESSED:
 				mine_texture = &tank_images[mine.details.owner].mine_off;
@@ -721,15 +721,15 @@ void BoardDrawer::draw_mines(SDL_Renderer* renderer){
 			default:
 				continue;
 		}
-		
+
 		SDL_Rect rect;
 		rect.w = 2 * DRAW_SCALE * MINE_SIZE;
 		rect.h = 2 * DRAW_SCALE * MINE_SIZE;
 		rect.x = DRAW_SCALE * (WALL_WIDTH + mine.details.position.x) - rect.w/2;
 		rect.y = DRAW_SCALE * (WALL_WIDTH + mine.details.position.y) - rect.h/2;
-		
+
         SDL_SetTextureAlphaMod(mine_texture->get(), 255);
-        
+
 		SDL_RenderCopyEx(
 			renderer,
 			mine_texture->get(),
@@ -740,11 +740,10 @@ void BoardDrawer::draw_mines(SDL_Renderer* renderer){
 	}
 }
 
-
 void BoardDrawer::draw(SDL_Renderer* renderer){
 	resize_canvas(renderer);
 	initialize(renderer);
-		
+
 	texture->do_with_texture(renderer, [&](){
 		draw_background(renderer);
         mine_effects.draw(renderer);
@@ -774,7 +773,7 @@ void BoardDrawer::step(){
     mine_effects.step();
     smoke_effects.step();
     shard_effects.step();
-    
+
     for(const auto& missile: view->get_missiles()){
         Point start = missile.state.position - (missile.state.direction * MISSILE_LENGTH / 2);
 
@@ -784,7 +783,7 @@ void BoardDrawer::step(){
         rect.y = DRAW_SCALE * (WALL_WIDTH + start.y) - rect.h/2;
 
         for(int i = 0; i < MISSILE_TRAIL_PER_STEP; i++){
-        
+
             Point end = { .x = -MISSILE_LAUNCHER_LENGTH, .y = MISSILE_TRAIL_NOISE * Number::random(-1, 1) };
             end = start + rotate(end, missile.state.direction);
 
@@ -792,13 +791,13 @@ void BoardDrawer::step(){
                 .x = DRAW_SCALE * (WALL_WIDTH + end.x) - rect.w/2,
                 .y = DRAW_SCALE * (WALL_WIDTH + end.y) - rect.h/2
             };
-            
+
             SDL_Color color = {128, 128, 128, 255};
             if(missile.target != -1){
                 color = tank_images[missile.target].texture.random_color();
             }
             color.a = 128;
-            
+
             background_effects.add_effect(make_unique<SimpleFadeout>(
                 *circle_texture,
                 rect,
@@ -842,23 +841,23 @@ static const SDL_Color DUST_COLOR = { .r = 128, .g = 128, .b = 128, .a = 128 };
 
 void BoardDrawer::player_stuck(int player, const Number& friction){
     const auto& tank = view->get_states()[player].state;
-    
+
     int sign = (friction > 0) ? 1 : -1;
     auto start = tank.position - tank.direction * sign * (TANK_LENGTH/2 - DUST_RADIUS);
     start += Point({ .x = -tank.direction.y, .y = tank.direction.x }) * (TANK_WIDTH/2 - DUST_RADIUS) * Number::random(-1,1);
-    
+
     auto end = start - tank.direction * DUST_DISTANCE * friction;
-    
+
     SDL_Rect rect;
     rect.h = rect.w = 2 * DRAW_SCALE * DUST_RADIUS;
     rect.x = DRAW_SCALE * (WALL_WIDTH + start.x) - rect.w/2;
     rect.y = DRAW_SCALE * (WALL_WIDTH + start.y) - rect.h/2;
-    
+
     SDL_Point end_pos = {
         .x = DRAW_SCALE * (WALL_WIDTH + end.x) - rect.w/2,
         .y = DRAW_SCALE * (WALL_WIDTH + end.y) - rect.h/2
     };
-    
+
     background_effects.add_effect(make_unique<SimpleFadeout>(
         *circle_texture, rect,
         DUST_TTL, DUST_COLOR,
@@ -872,12 +871,12 @@ void BoardDrawer::mine_placed(const MineDetails& mine){
     const auto& tank_position = view->get_states()[mine.owner].state.position;
     rect.x = DRAW_SCALE * (WALL_WIDTH + tank_position.x) - rect.w/2;
     rect.y = DRAW_SCALE * (WALL_WIDTH + tank_position.y) - rect.h/2;
-    
+
     SDL_Point end = {
         .x = DRAW_SCALE * (WALL_WIDTH + mine.position.x) - rect.w/2,
         .y = DRAW_SCALE * (WALL_WIDTH + mine.position.y) - rect.h/2
     };
-    
+
     mine_effects.add_effect(make_unique<RotatedFadeout>(
         tank_images[mine.owner].mine_off,
         rect,
@@ -893,17 +892,17 @@ const Number BROADCAST_SIZE = 1;
 
 void BoardDrawer::missile_timer(const MissileDetails& missile, int target){
     if(target != -1) return;
-    
+
     const auto& tank_position = view->get_states()[missile.owner].state.position;
     SDL_Rect rect;
     rect.w = rect.h = 0;
     rect.x = DRAW_SCALE * (WALL_WIDTH + tank_position.x);
     rect.y = DRAW_SCALE * (WALL_WIDTH + tank_position.y);
-    
+
     int final_size = DRAW_SCALE * BROADCAST_SIZE;
-    
+
     SDL_Point end = { .x = rect.x - final_size, .y = rect.y - final_size };
-    
+
     background_effects.add_effect(make_unique<RotatedFadeout>(
         tank_images[missile.owner].broadcast,
         rect,
@@ -933,9 +932,9 @@ GameDrawer::GameDrawer(GameView* view, GameEventListenerHub* listener_hub, const
     scores(settings.get_team_num()),
     names(settings.get_team_num()),
 	is_initialized(false) {
-        
+
     listener_hub->add_listener(&board_drawer);
-		
+
     auto player_teams = settings.get_teams();
 	for(int player = 0; player < player_teams.size(); player++){
         teams[player_teams[player]].push_back(player);
@@ -960,9 +959,9 @@ void GameDrawer::init(SDL_Renderer* renderer){
 		SDL_GetRendererOutputSize(renderer, &screen_width, &screen_height);
 
 		SDL_RenderSetLogicalSize(renderer, screen_width, screen_height);
-        
+
         score_font = make_unique<Font>(*SCORE_FONT, screen_height * 0.05);
-        
+
         Font name_font(*NAME_FONT, screen_height * 0.03);
         if(settings.using_teams){
             for(int team; team < settings.get_team_num(); team++){
@@ -992,21 +991,23 @@ void GameDrawer::draw(SDL_Renderer* renderer){
 
 	SDL_SetRenderDrawColor(renderer, bg_color.r, bg_color.g, bg_color.b, bg_color.a);
 	SDL_RenderClear(renderer);
-	
-	board_drawer.draw(renderer);
-	SDL_Rect board_rect;
-	int w, h;
-	SDL_QueryTexture(board_drawer.get_texture().get(), NULL, NULL, &w, &h);
-	
+
+    if(view->get_round() < 0) return;  // Game not started
+
+    board_drawer.draw(renderer);
+    SDL_Rect board_rect;
+    int w, h;
+    SDL_QueryTexture(board_drawer.get_texture().get(), NULL, NULL, &w, &h);
+
     rescale(
         (board_rect.w = w), (board_rect.h = h),
         screen_width * 0.9, screen_height * 0.75
     );
-	board_rect.x = (screen_width - board_rect.w) / 2;
-	board_rect.y = (screen_height * 0.85 - board_rect.h) / 2;
-	
+    board_rect.x = (screen_width - board_rect.w) / 2;
+    board_rect.y = (screen_height * 0.85 - board_rect.h) / 2;
+
     SDL_RenderCopy(renderer, board_drawer.get_texture().get(), NULL, &board_rect);
-    
+
     SDL_Rect player_rect;
     rescale(
         (player_rect.w = 100), (player_rect.h = 55),
@@ -1016,12 +1017,13 @@ void GameDrawer::draw(SDL_Renderer* renderer){
     int name_y = screen_height * 0.97;
     int name_dy = screen_height * 0.04;
     int team_width = screen_width * 0.7 / teams.size();
-    
+
     for(int team = 0; team < teams.size(); team++){
         int score_x = (team + 0.5) * screen_width / teams.size();
-        
+
         if(scores[team] == nullptr || view->get_scores()[team] != last_scores[team]){
             scores[team] = make_unique<Msg>(to_string(view->get_scores()[team]), text_color, *score_font, renderer);
+            last_scores[team] = view->get_scores()[team];
         }
         scores[team]->render_centered(score_x, score_y, Alignment::CENTER);
 
@@ -1034,10 +1036,10 @@ void GameDrawer::draw(SDL_Renderer* renderer){
             if(names[team].size() > 0){
                 names[team][i].render_centered(player_rect.x, player_rect.y + name_dy, Alignment::CENTER);
             }
-            
+
             player_rect.x -= player_rect.w / 2;
             player_rect.y -= player_rect.h / 2;
-            
+
             SDL_RenderCopy(
                 renderer,
                 board_drawer.get_tank_image(teams[team][i]).icon.get(),

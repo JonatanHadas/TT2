@@ -103,11 +103,11 @@ GameGui::~GameGui(){
 
 bool GameGui::step(){
     if(view->is_over()) return true;
-    
-	for(auto& entry: controllers){
-		entry.first->step(view->get_round(), entry.second->get_state());
+
+	for(auto& [interface, controller]: controllers){
+		interface->step(view->get_round(), controller->get_state());
 	}
-	
+
 	advancer->allow_step();
 	advancer->advance();
 

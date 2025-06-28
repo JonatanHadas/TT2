@@ -45,6 +45,9 @@ public:
 	
 	void serialize(ostream& output) const;
 	static KeyState deserialize(istream& input);
+
+    bool operator==(const KeyState& other) const;
+    bool operator!=(const KeyState& other) const;
 };
 
 class TankState{
@@ -62,6 +65,9 @@ public:
 	
 	void serialize(ostream& output) const;
 	static TankState deserialize(istream& input);
+    
+    bool operator==(const TankState& other) const;
+    bool operator!=(const TankState& other) const;
 };
 
 class Upgrade {
@@ -88,6 +94,25 @@ class Serializer<Upgrade::Type> {
 public:
 	static void serialize(ostream& output, Upgrade::Type value);
 	static Upgrade::Type deserialize(istream& input);
+};
+
+class TankUpgradeState{
+public:
+    TankUpgradeState(
+        Upgrade::Type type,
+        int state,
+        int timer
+    );
+
+	Upgrade::Type type;
+	int state;
+	int timer;
+
+	void serialize(ostream& output) const;
+	static TankUpgradeState deserialize(istream& input);
+
+    bool operator==(const TankUpgradeState& other) const;
+    bool operator!=(const TankUpgradeState& other) const;
 };
 
 

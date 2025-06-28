@@ -1,0 +1,102 @@
+#ifndef _GAME_EXTRAPOLATOR_H
+#define _GAME_EXTRAPOLATOR_H
+
+#include <deque>
+
+using namespace std;
+
+#include "../interface/game_observer.h"
+#include "../interface/game_view.h"
+#include "../interface/game_advancer.h"
+#include "../interface/game_event_listener_hub.h"
+#include "../interface/player_interface.h"
+
+class TankExtrapolator;
+class RoundExtrapolator;
+
+class GameExtrapolator : public GameObserver, public GameView, public GameAdvancer, public GameEventListenerHub {
+    int round_num;
+    bool ended;
+    
+    unique_ptr<RoundExtrapolator> round;
+    vector<int> scores;
+    vector<TankExtrapolator> tanks;
+public:
+    GameExtrapolator(int team_num, int tank_num);
+
+	PlayerInterface& get_player_interface(int player);
+
+    // View
+	int get_round() const;
+    int get_time() const;
+	const Maze& get_maze() const;
+
+	vector<TankCompleteState> get_states() const;
+	vector<ShotPath> get_shots() const;
+	vector<MissileState> get_missiles() const;
+	vector<const ShrapnelState*> get_shrapnels() const;
+	vector<MineCompleteState> get_mines() const;
+	vector<DeathRayState> get_death_rays() const;
+	const set<unique_ptr<Upgrade>>& get_upgrades() const;
+    
+    const vector<int>& get_scores() const;
+    bool is_over() const;
+    
+    // Advancer
+    void advance();
+    void allow_step();
+    
+    // Observer
+    void on_new_round(int round, const Maze& maze, const vector<TankState>& tanks);
+    
+    void update_tank(int round, int time, int player, const TankState& state, const optional<TankUpgradeState>& upgrade);
+};
+
+struct TankSnapshot{
+    TankState state;
+    optional<TankUpgradeState> upgrade;
+    
+    TankCompleteState for_view() const;
+    
+    bool operator==(const TankSnapshot& other) const;
+    bool operator!=(const TankSnapshot& other) const;
+};
+
+class TankExtrapolator : public PlayerInterface {
+    const int index;
+    bool playable;
+    GameExtrapolator& game;
+    
+    int time;
+    bool valid;
+    deque<TankSnapshot> states;
+    KeyState next_keys;
+public:
+    TankExtrapolator(GameExtrapolator& game, int index);
+    
+    void step(int round, KeyState key_state);
+    void set_active(bool active);
+    
+    void reset(const TankState& state);
+    void update(int update_time, TankSnapshot&& state);
+    const TankSnapshot& get_state() const;
+    
+    void advance();
+};
+
+class RoundExtrapolator{
+    const Maze maze;
+    GameExtrapolator& game;
+    int target_time;
+    int time;
+    
+public:
+    RoundExtrapolator(GameExtrapolator& game, const Maze& maze);
+    
+    void allow_step();
+    void advance();
+    int get_time() const;
+    const Maze& get_maze() const;
+};
+
+#endif

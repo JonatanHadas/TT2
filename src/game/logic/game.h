@@ -43,6 +43,11 @@ class Game : public GameView, public GameAdvancer, public GameObserverHub, publi
 	bool can_step() const;
 	void step();
 	bool check_end();
+    
+    void update();
+    void update_tanks();
+protected:
+    void init_observer(GameObserver* observer);
 public:
 	Game(
 		MazeGeneration maze_generation,
@@ -51,10 +56,11 @@ public:
 		const vector<int>& teams,
 		int team_num
 	);
-
+    
 	PlayerInterface& get_player_interface(int player);
 
 	int get_round() const;
+    int get_time() const;
 	const Maze& get_maze() const;
 	vector<TankCompleteState> get_states() const;
 	vector<ShotPath> get_shots() const;
@@ -246,6 +252,8 @@ public:
 	void advance(Round& round);
 
 	void kill();
+    
+    void update() const;
 };
 
 class Projectile{
@@ -372,6 +380,7 @@ public:
 
 class Round{
 	Game& game;
+    int time;
 	const vector<Upgrade::Type>& allowed_upgrades;
 
 	int next_id;
@@ -424,6 +433,10 @@ public:
 	const set<unique_ptr<Shrapnel>>& get_shrapnels() const;
 	
 	const set<unique_ptr<Upgrade>>& get_upgrades() const;
+    
+    void update_missiles();
+    
+    int get_time() const;
 };
 
 #endif

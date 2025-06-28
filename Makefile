@@ -71,11 +71,13 @@ DEPS_game/logic/geometry = game/logic/geometry $(DEPS_utils/numbers)
 DEPS_game/logic/maze = game/logic/maze $(DEPS_game/data/game_objects)
 DEPS_game/logic/logic = game/logic/logic $(DEPS_game/logic/maze) $(DEPS_game/data/game_objects)
 DEPS_game/logic/game = game/logic/game $(DEPS_game/logic/maze) $(DEPS_utils/numbers) $(DEPS_game/data/game_objects) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/player_interface) $(DEPS_game/interface/game_observer_hub) $(DEPS_game/interface/game_event_listener_hub)
+DEPS_game/logic/game_extrapolator = game/logic/game_extrapolator $(DEPS_game/interface/game_observer) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/game_event_listener_hub) $(DEPS_game/interface/player_interface)
 
 HEADS_game/logic/geometry = $(DEPS_game/logic/geometry) $(DEPS_utils/utils) $(DEPS_utils/serialization)
 HEADS_game/logic/maze = $(DEPS_game/logic/maze) $(DEPS_utils/utils)
 HEADS_game/logic/logic = $(DEPS_game/logic/logic) $(DEPS_game/logic/geometry)
 HEADS_game/logic/game = $(DEPS_game/logic/game) $(DEPS_utils/utils) $(DEPS_game/logic/geometry) $(DEPS_game/logic/logic)
+HEADS_game/logic/game_extrapolator = $(DEPS_game/logic/game_extrapolator) $(DEPS_game/logic/logic)
 
 # Setup
 
@@ -170,7 +172,7 @@ HEADS_gui/menu/main_menu = $(DEPS_gui/menu/main_menu) $(DEPS_gui/utils/colors)
 
 HEADS_client_main = $(DEPS_gui/gui) $(DEPS_gui/utils/sounds) $(DEPS_gui/utils/images) $(DEPS_gui/utils/texts) $(DEPS_gui/menu/main_menu) $(DEPS_gui/controls/keyset) $(DEPS_utils/text_completer)
 
-CLIENT_OBJECTS := client_main gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub game/interface/game_event_listener_hub gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/game/shard_effect gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer gui/utils/effects_manager gui/utils/fadeout
+CLIENT_OBJECTS := client_main game/logic/game_extrapolator gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub game/interface/game_event_listener_hub gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/game/shard_effect gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer gui/utils/effects_manager gui/utils/fadeout
 SERVER_OBJECTS :=
 COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze game/setup/game_settings_manager utils/numbers game/data/default_settings game/data/game_settings game/logic/logic utils/serialization game/interface/game_settings_observer_hub
 

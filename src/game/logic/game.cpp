@@ -29,10 +29,41 @@ Game::Game(
 	new_round();
 }
 
+void Game::init_observer(GameObserver* observer){
+    if(round_num < 0) return;
+
+    vector<TankState> tank_states;
+    for(const auto& tank: tanks) tank_states.push_back(tank.get_state());
+    observer->on_new_round(round_num, get_maze(), tank_states);
+    
+    observer->on_score_changed(score);
+    
+    for(const auto& upgrade: round->get_upgrades()){
+        observer->on_upgrade_added(*upgrade);
+    }
+    
+    for(const auto& [id, shot]: round->get_shots()){
+        observer->on_shot_added(id, get_time(), shot->get_state());
+    }
+    
+    for(const auto& [id, missile]: round->get_missiles()){
+        observer->on_missile_added(id, get_time(), missile->get_state());
+    }
+    
+    for(const auto& [id, mine]: round->get_mines()){
+        observer->on_mine_added(id, mine->get_details());
+    }
+    
+    for(const auto& [id, death_ray]: round->get_death_rays()){
+        observer->on_death_ray_added(id, get_time() - death_ray->get_timer(), death_ray->get_path());
+    }
+}
+
 void Game::new_round(){
 	end_timer = -1;
 	round_num += 1;
-	if(check_end()) {
+	if(check_end() && !ended) {
+        on_game_over();
 		ended = true;
 		return;
 	}
@@ -44,6 +75,10 @@ void Game::new_round(){
 	}
     
     round_started();
+    
+    vector<TankState> tank_states;
+    for(const auto& tank: tanks) tank_states.push_back(tank.get_state());
+    on_new_round(round_num, get_maze(), tank_states);
 };
 
 bool Game::is_over() const{
@@ -108,6 +143,10 @@ PlayerInterface& Game::get_player_interface(int player){
 
 int Game::get_round() const{
 	return round_num;
+}
+
+int Game::get_time() const{
+    return round->get_time();
 }
 
 const Maze& Game::get_maze() const{
@@ -183,6 +222,19 @@ const vector<int>& Game::get_scores() const{
 
 void Game::advance(){
 	while(can_step()) step();
+    
+    update();
+}
+
+void Game::update(){
+    update_tanks();
+    round->update_missiles();
+}
+
+void Game::update_tanks(){
+    for(const auto& tank: tanks){
+        if(tank.get_state().alive) tank.update();
+    }
 }
 
 void Game::allow_step(){}
@@ -227,6 +279,8 @@ void Game::kill_tank(int index){
 		}
 		break;
 	}
+    
+    on_score_changed(score);
 	
 	if(team_count <= 1 && end_timer == -1) end_timer = ROUND_END_TIMER;
 }
@@ -241,7 +295,7 @@ const int MIN_UPGRADE_TIME = 600;
 Round::Round(Game& game, MazeGeneration maze_generation, const vector<Upgrade::Type>& allowed_upgrades) :
 	game(game),
 	allowed_upgrades(allowed_upgrades),
-	next_id(0),
+	next_id(0), time(0),
 	upgrade_timer(rand_range(MIN_UPGRADE_TIME, MAX_UPGRADE_TIME)),
 	maze(generate_maze(maze_generation, rand_range(5, 12), rand_range(5, 12))),
 	maze_map(maze) {
@@ -258,6 +312,7 @@ const MazeMap& Round::get_maze_map() const{
 int Round::add_shot(unique_ptr<Shot>&& shot){
 	int shot_id = next_id++;
     game.shot_fired(shot->get_state().type);
+    game.on_shot_added(shot_id, time, shot->get_state());
 	shots.insert({shot_id, move(shot)});
 	return shot_id;
 }
@@ -276,6 +331,7 @@ const map<int, unique_ptr<Shot>>& Round::get_shots() const{
 
 int Round::add_missile(unique_ptr<Missile>&& missile){
 	int missile_id = next_id++;
+    game.on_missile_added(missile_id, time, missile->get_state());
 	missiles.insert({missile_id, move(missile)});
 	return missile_id;
 }
@@ -295,11 +351,13 @@ const map<int, unique_ptr<Missile>>& Round::get_missiles() const{
 int Round::add_mine(unique_ptr<Mine>&& mine){
 	int mine_id = next_id++;
     game.mine_placed(mine->get_details());
+    game.on_mine_added(mine_id, mine->get_details());
 	mines.insert({mine_id, move(mine)});
 	return mine_id;
 }
 void Round::remove_mine(int mine_id){
 	explode(mines[mine_id]->get_details().position);
+    game.on_mine_removed(mine_id);
 	mines.erase(mine_id);
 }
 Mine* Round::get_mine(int mine_id) const{
@@ -317,6 +375,7 @@ void Round::load_death_ray() const{
 int Round::add_death_ray(unique_ptr<DeathRay>&& death_ray){
 	int death_ray_id = next_id++;
     game.death_ray_fired();
+    game.on_death_ray_added(death_ray_id, time, death_ray->get_path());
 	death_rays.insert({death_ray_id, move(death_ray)});
 	return death_ray_id;
 }
@@ -348,6 +407,8 @@ void Round::explode(const Point& source){
 			source, random_direction() * Number::random(MIN_EXPLOSION_RANGE, EXPLOSION_SIZE)
 		));
 	}
+    game.on_explosion(time, new_shrapnels);
+
 	for(const auto& shrapnel: new_shrapnels) shrapnels.insert(make_unique<Shrapnel>(
 		shrapnel, maze
 	));
@@ -375,14 +436,18 @@ void Round::create_upgrade(){
 		if(tank_x == x && tank_y == y) return;
 	}
 	
-	upgrades.insert(make_unique<Upgrade>(
+    auto upgrade = make_unique<Upgrade>(
 		x, y,
 		allowed_upgrades[rand_range(0, allowed_upgrades.size())]
-	));
+	);
+    game.on_upgrade_added(*upgrade);
+	upgrades.insert(move(upgrade));
     game.upgrade_spawned();
 }
 
 void Round::step(){
+    time++;
+
 	for(int shot_id: removed_shots){
 		remove_shot(shot_id);
 	}
@@ -443,12 +508,23 @@ void Round::step(){
 		for(const auto& upgrade: upgrades){
 			if(check_upgrade_collision(tanks[i].state, *upgrade)){
 				game.upgrade_tank(i, upgrade->type);
+                game.on_upgrade_taken(*upgrade);
 				upgrades.erase(upgrade);
                 game.upgrade_taken();
 				break;
 			}
 		}
 	}
+}
+
+void Round::update_missiles(){
+    for(const auto& [id, missile]: missiles){
+        game.update_missile(game.get_round(), time, id, missile->get_state());
+    }
+}
+
+int Round::get_time() const{
+    return time;
 }
 
 WeaponManager::WeaponManager() {}
@@ -916,6 +992,17 @@ void Tank::advance(Round& round){
 
 void Tank::kill(){
 	state.alive = false;
+    update();
+}
+
+void Tank::update() const{
+    game.update_tank(
+        game.get_round(),
+        game.get_time(),
+        index,
+        get_state(),
+        upgrade == nullptr ? nullopt : make_optional<TankUpgradeState>(upgrade->get_state())
+    );
 }
 
 bool Projectile::advance(Game& game){

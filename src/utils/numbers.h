@@ -116,6 +116,9 @@ struct Point{
 	Point operator /(double scale) const;
 	Point& operator *=(double scale);
 	Point& operator /=(double scale);
+    
+    bool operator==(const Point& other) const;
+    bool operator!=(const Point& other) const;
 
 	void serialize(ostream& output) const;
 	static Point deserialize(istream& input);

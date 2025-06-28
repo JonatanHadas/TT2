@@ -6,6 +6,7 @@
 #include <iostream>
 #include <ostream>
 #include <istream>
+#include <optional>
 #include <vector>
 #include <set>
 #include <array>
@@ -73,6 +74,29 @@ class Serializer<bool>{
 public:
 	static void serialize(ostream& output, bool value) { serialize_int<bool, 1>(output, value); }
 	static bool deserialize(istream& input) { return deserialize_int<bool, 1>(input); }
+};
+
+template<typename T>
+class Serializer<optional<T>>{
+public:
+    static void serialize(ostream& output, const optional<T>& value){
+        if(value){
+            serialize_value(output, true);
+            serialize_value(output, *value);
+        }
+        else{
+            serialize_value(output, false);
+        }
+    }
+    
+    static optional<T> deserialize(istream& input) {
+        if(deserialize_value<bool>(input)){
+            return make_optional<T>(deserialize_value<T>(input));
+        }
+        else{
+            return nullopt;
+        }
+    }
 };
 
 template<typename T>

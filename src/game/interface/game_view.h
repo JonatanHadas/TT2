@@ -15,12 +15,6 @@ struct ShotPath{
 	const vector<TimePoint>& path;
 };
 
-struct TankUpgradeState{
-	const Upgrade::Type type;
-	int state;
-	int timer;
-};
-
 struct TankCompleteState{
 	const TankState& state;
 	const TankUpgradeState* upgrade;
@@ -50,6 +44,7 @@ struct DeathRayState{
 class GameView{
 public:
 	virtual int get_round() const = 0;
+    virtual int get_time() const = 0;
 	virtual const Maze& get_maze() const = 0;
 
 	virtual vector<TankCompleteState> get_states() const = 0;

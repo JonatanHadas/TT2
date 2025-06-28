@@ -35,7 +35,7 @@ Maze Maze::deserialize(istream& input) {
 	return Maze(std::move(hwalls), std::move(vwalls));
 }
 
-KeyState::KeyState() : KeyState(false, false, false, false, false) {}
+KeyState::KeyState() : KeyState(false, false, false, false, true) {}
 KeyState::KeyState(
 	bool left,
 	bool right,
@@ -51,6 +51,19 @@ KeyState KeyState::deserialize(istream& input){
 	auto [left, right, forward, back, shoot] = deserialize_flags<5>(input);
 	
 	return KeyState(left, right, forward, back, shoot);
+}
+
+bool KeyState::operator==(const KeyState& other) const{
+    return (
+        left == other.left &&
+        right == other.right &&
+        forward == other.forward &&
+        back == other.back &&
+        shoot == other.shoot
+    );
+}
+bool KeyState::operator!=(const KeyState& other) const{
+    return !((*this) == other);
 }
 
 TankState::TankState(
@@ -87,6 +100,20 @@ TankState TankState::deserialize(istream& input){
 	);
 }
 
+bool TankState::operator==(const TankState& other) const{
+    return (
+        position == other.position &&
+        direction == other.direction &&
+        key_state == other.key_state &&
+        active == other.active &&
+        alive == other.alive
+    );
+}
+bool TankState::operator!=(const TankState& other) const{
+    return !((*this) == other);
+}
+
+
 Upgrade::Upgrade(int x, int y, Type type) : x(x), y(y), type(type) {}
 
 void Upgrade::serialize(ostream& output) const{
@@ -100,6 +127,32 @@ Upgrade Upgrade::deserialize(istream& input){
 	auto type = deserialize_value<Upgrade::Type>(input);
 	
 	return Upgrade(x, y, type);
+}
+
+TankUpgradeState::TankUpgradeState(
+    Upgrade::Type type,
+    int state,
+    int timer
+) : type(type), state(state), timer(timer) {}
+
+void TankUpgradeState::serialize(ostream& output) const{
+    serialize_value(output, type);
+    serialize_value(output, state);
+    serialize_value(output, timer);
+}
+TankUpgradeState TankUpgradeState::deserialize(istream& input){
+    auto type = deserialize_value<Upgrade::Type>(input);
+    auto state = deserialize_value<int>(input);
+    auto timer = deserialize_value<int>(input);
+    
+    return TankUpgradeState(type, state, timer);
+}
+
+bool TankUpgradeState::operator==(const TankUpgradeState& other) const{
+    return type == other.type && state == other.state && timer == other.timer;
+}
+bool TankUpgradeState::operator!=(const TankUpgradeState& other) const{
+    return !((*this) == other);
 }
 
 ShotDetails::ShotDetails(

@@ -129,6 +129,14 @@ Upgrade Upgrade::deserialize(istream& input){
 	return Upgrade(x, y, type);
 }
 
+bool Upgrade::operator==(const Upgrade& other) const{
+    return x == other.x && y == other.y && type == other.type;
+}
+bool Upgrade::operator!=(const Upgrade& other) const{
+    return !((*this) == other);
+}
+
+
 TankUpgradeState::TankUpgradeState(
     Upgrade::Type type,
     int state,

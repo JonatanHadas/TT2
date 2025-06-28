@@ -87,6 +87,9 @@ public:
 
 	void serialize(ostream& output) const;
 	static Upgrade deserialize(istream& input);
+
+    bool operator==(const Upgrade& other) const;
+    bool operator!=(const Upgrade& other) const;
 };
 
 template<>

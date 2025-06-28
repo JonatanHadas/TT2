@@ -50,6 +50,9 @@ public:
     void on_new_round(int round, const Maze& maze, const vector<TankState>& tanks);
     
     void update_tank(int round, int time, int player, const TankState& state, const optional<TankUpgradeState>& upgrade);
+
+    void on_upgrade_added(const Upgrade& upgrade);
+    void on_upgrade_taken(const Upgrade& upgrade);
 };
 
 struct TankSnapshot{
@@ -90,6 +93,7 @@ class RoundExtrapolator{
     int target_time;
     int time;
     
+    set<unique_ptr<Upgrade>> upgrades;    
 public:
     RoundExtrapolator(GameExtrapolator& game, const Maze& maze);
     
@@ -97,6 +101,10 @@ public:
     void advance();
     int get_time() const;
     const Maze& get_maze() const;
+    
+    void add_upgrade(const Upgrade& upgrade);
+    void remove_upgrade(const Upgrade& upgrade);
+    const set<unique_ptr<Upgrade>>& get_upgrades() const;
 };
 
 #endif

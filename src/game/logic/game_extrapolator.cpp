@@ -56,7 +56,8 @@ vector<DeathRayState> GameExtrapolator::get_death_rays() const{
 const set<unique_ptr<Upgrade>> NULL_UPGRADES;
 
 const set<unique_ptr<Upgrade>>& GameExtrapolator::get_upgrades() const{
-    return NULL_UPGRADES;
+    if(round == nullptr) return NULL_UPGRADES;
+    else return round->get_upgrades();
 }
 
 const vector<int>& GameExtrapolator::get_scores() const{
@@ -95,6 +96,20 @@ void GameExtrapolator::update_tank(int round, int time, int player, const TankSt
         .upgrade = upgrade
     });
 }
+
+void GameExtrapolator::on_upgrade_added(const Upgrade& upgrade){
+    if(round == nullptr) return;
+
+    round->add_upgrade(upgrade);
+    upgrade_spawned();
+}
+void GameExtrapolator::on_upgrade_taken(const Upgrade& upgrade){
+    if(round == nullptr) return;
+
+    round->remove_upgrade(upgrade);
+    upgrade_taken();
+}
+
 
 TankCompleteState TankSnapshot::for_view() const{
     return {
@@ -205,4 +220,19 @@ int RoundExtrapolator::get_time() const{
 }
 const Maze& RoundExtrapolator::get_maze() const{
     return maze;
+}
+
+void RoundExtrapolator::add_upgrade(const Upgrade& upgrade){
+    upgrades.insert(make_unique<Upgrade>(upgrade));
+}
+void RoundExtrapolator::remove_upgrade(const Upgrade& upgrade){
+    for(const auto& existing: upgrades){
+        if(*existing == upgrade) {
+            upgrades.erase(existing);
+            break;
+        }
+    }
+}
+const set<unique_ptr<Upgrade>>& RoundExtrapolator::get_upgrades() const{
+    return upgrades;
 }

@@ -44,6 +44,7 @@ extern const Number MISSILE_SPEED;
 extern const Number MINE_SIZE;
 extern const Number MINE_DISTANCE;
 extern const int MINE_START_TIME;
+extern const int MINE_TIME;
 
 extern const Number DEATH_RAY_WIDTH;
 extern const int DEATH_RAY_LOAD_TIME;

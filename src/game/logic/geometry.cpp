@@ -50,6 +50,7 @@ const Number MISSILE_SPEED = Number(7)/200;
 const Number MINE_SIZE = Number(3)/20;
 const Number MINE_DISTANCE = Number(1)/2;
 const int MINE_START_TIME = 10;
+const int MINE_TIME = 60;
 
 const Number DEATH_RAY_WIDTH = Number(1)/20;
 const int DEATH_RAY_LOAD_TIME = 60;

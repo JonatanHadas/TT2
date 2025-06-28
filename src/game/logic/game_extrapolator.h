@@ -57,11 +57,13 @@ public:
 
     void on_shot_added(int shot_id, int time, const ShotDetails& shot);
     void on_death_ray_added(int death_ray_id, int time, const DeathRayPath& death_ray);
+    void on_mine_added(int mine_id, const MineDetails& mine);
 
     void on_explosion(int time, const vector<ShrapnelDetails>& shrapnels);
 
 	void on_shot_removed(int shot_id);
 	void on_death_ray_removed(int death_ray_id);
+    void on_mine_removed(int mine_id);
 };
 
 struct TankSnapshot{
@@ -119,6 +121,17 @@ public:
     const ShrapnelState& get_state() const;
 };
 
+class MineExtrapolator{
+    const MineDetails details;
+    int timer;
+public:
+    MineExtrapolator(const MineDetails& details);
+    
+    void check(const vector<TankCompleteState>& tanks, GameEventListener& event_listener);
+    const MineDetails& get_details() const;
+    MineState get_state() const;
+};
+
 struct DeathRayData{
     DeathRayPath path;
     int start_time;
@@ -135,6 +148,7 @@ class RoundExtrapolator{
     map<int, unique_ptr<ShotExtrapolator>> shots;
     set<int> removed_shots;
     set<unique_ptr<ShrapnelExtrapolator>> shrapnels;
+    map<int, unique_ptr<MineExtrapolator>> mines;
     map<int, const unique_ptr<DeathRayData>> death_rays;
 public:
     RoundExtrapolator(GameExtrapolator& game, const Maze& maze);
@@ -154,6 +168,10 @@ public:
 
     void add_shrapnel(unique_ptr<ShrapnelExtrapolator>&& shrapnel);
 	const set<unique_ptr<ShrapnelExtrapolator>>& get_shrapnels() const;
+
+	void add_mine(int id, unique_ptr<MineExtrapolator>&& mine);
+    void remove_mine(int id);
+	const map<int, unique_ptr<MineExtrapolator>>& get_mines() const;
 
 	void add_death_ray(int id, unique_ptr<DeathRayData>&& death_ray);
     void remove_death_ray(int id);

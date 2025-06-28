@@ -1196,8 +1196,6 @@ const int Missile::get_target() const{
 	return controller->get_target();
 }
 
-const int MINE_TIME = 60;
-
 Mine::Mine(MineDetails&& details) :
 	details(move(details)),
 	timer(MINE_START_TIME),

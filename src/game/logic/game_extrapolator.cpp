@@ -61,7 +61,14 @@ vector<const ShrapnelState*> GameExtrapolator::get_shrapnels() const{
 	return shrapnels;
 }
 vector<MineCompleteState> GameExtrapolator::get_mines() const{
-    return {};
+	vector<MineCompleteState> mines;
+	for(const auto& entry: round->get_mines()){
+		mines.push_back({
+			.details=entry.second->get_details(),
+			.state=entry.second->get_state()
+		});
+	}
+	return mines;
 }
 vector<DeathRayState> GameExtrapolator::get_death_rays() const{
 	vector<DeathRayState> death_rays;
@@ -141,12 +148,17 @@ void GameExtrapolator::on_death_ray_added(int death_ray_id, int time, const Deat
     })));
     death_ray_fired();
 }
+void GameExtrapolator::on_mine_added(int mine_id, const MineDetails& mine){
+    round->add_mine(mine_id, make_unique<MineExtrapolator>(mine));
+    mine_placed(mine);
+}
 
 
 void GameExtrapolator::on_explosion(int time, const vector<ShrapnelDetails>& shrapnels){
     for(const auto& shrapnel: shrapnels){
         round->add_shrapnel(make_unique<ShrapnelExtrapolator>(time, shrapnel, get_maze()));
     }
+    explosion();
 }
 
 void GameExtrapolator::on_shot_removed(int shot_id){
@@ -154,6 +166,9 @@ void GameExtrapolator::on_shot_removed(int shot_id){
 }
 void GameExtrapolator::on_death_ray_removed(int death_ray_id){
     round->remove_death_ray(death_ray_id);
+}
+void GameExtrapolator::on_mine_removed(int mine_id){
+    round->remove_mine(mine_id);
 }
 
 TankCompleteState TankSnapshot::for_view() const{
@@ -362,6 +377,31 @@ const ShrapnelState& ShrapnelExtrapolator::get_state() const{
 }
 
 
+MineExtrapolator::MineExtrapolator(const MineDetails& details) : details(details), timer(0) {}
+
+void MineExtrapolator::check(const vector<TankCompleteState>& tanks, GameEventListener& event_listener){
+    bool previously_pressed = (timer == MINE_TIME);
+    if(timer > 0) timer--;
+
+	for(const auto tank: tanks){
+		if(check_mine_collision(details, tank.state)){
+			timer = MINE_TIME;
+		}
+	}
+    if(!previously_pressed && timer == MINE_TIME) event_listener.mine_activated();
+    
+    
+}
+const MineDetails& MineExtrapolator::get_details() const{
+    return details;
+}
+MineState MineExtrapolator::get_state() const{
+    if(timer == 0) return MineState::INACTIVE;
+    if(timer == MINE_TIME) return MineState::PRESSED;
+    return MineState::COUNTING;
+}
+
+
 RoundExtrapolator::RoundExtrapolator(GameExtrapolator& game, const Maze& maze)
     : game(game), time(0), target_time(0), maze(maze) {}
     
@@ -386,6 +426,10 @@ void RoundExtrapolator::advance(){
 		shrapnels.erase(*shrapnel);
 	}
     
+    for(const auto& [id, mine]: mines){
+        mine->check(game.get_states(), game);
+    }
+
 	vector<int> removed_death_rays;
 	for(const auto& [id, death_ray]: death_rays){
 		if(death_ray->start_time + DEATH_RAY_TTL <= time){
@@ -435,6 +479,16 @@ void RoundExtrapolator::add_shrapnel(unique_ptr<ShrapnelExtrapolator>&& shrapnel
 }
 const set<unique_ptr<ShrapnelExtrapolator>>& RoundExtrapolator::get_shrapnels() const{
     return shrapnels;
+}
+
+void RoundExtrapolator::add_mine(int id, unique_ptr<MineExtrapolator>&& mine){
+    mines.insert(make_pair(id, move(mine)));
+}
+void RoundExtrapolator::remove_mine(int id){
+    if(mines.count(id)) mines.erase(id);
+}
+const map<int, unique_ptr<MineExtrapolator>>& RoundExtrapolator::get_mines() const{
+    return mines;
 }
 
 void RoundExtrapolator::add_death_ray(int id, unique_ptr<DeathRayData>&& death_ray){

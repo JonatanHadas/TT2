@@ -18,7 +18,7 @@ public:
     virtual void on_upgrade_taken(const Upgrade& upgrade) {};
     
     virtual void on_shot_added(int shot_id, int time, const ShotDetails& shot) {};
-    virtual void on_missile_added(int missile_id, int time, const MissileDetails& missile) {};
+    virtual void on_missile_added(int missile_id, int time, const MissileDetails& missile, MissileType type) {};
     virtual void on_death_ray_added(int death_ray_id, int time, const DeathRayPath& death_ray) {};
     virtual void on_mine_added(int mine_id, const MineDetails& mine) {};
     

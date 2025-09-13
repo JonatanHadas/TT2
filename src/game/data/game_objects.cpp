@@ -250,6 +250,13 @@ MissileDetails MissileDetails::deserialize(istream& input){
 	);
 }
 
+bool MissileDetails::operator==(const MissileDetails& other) const{
+    return position == other.position && direction == other.direction && owner == other.owner;
+}
+bool MissileDetails::operator!=(const MissileDetails& other) const{
+    return !(*this == other);
+}
+
 MineDetails::MineDetails(
 	const Point& position,
 	const Point& direction,
@@ -332,6 +339,13 @@ void Serializer<ShotDetails::Type>::serialize(ostream& output, ShotDetails::Type
 }
 ShotDetails::Type Serializer<ShotDetails::Type>::deserialize(istream& input){
     return (ShotDetails::Type)deserialize_value<char>(input);
+}
+
+void Serializer<MissileType>::serialize(ostream& output, MissileType value){
+    serialize_value(output, (char)value);
+}
+MissileType Serializer<MissileType>::deserialize(istream& input){
+    return (MissileType)deserialize_value<char>(input);
 }
 
 void Serializer<ScoringMethod>::serialize(ostream& output, ScoringMethod value){

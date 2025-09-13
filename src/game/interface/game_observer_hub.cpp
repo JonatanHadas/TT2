@@ -31,8 +31,8 @@ void GameObserverHub::on_upgrade_taken(const Upgrade& upgrade){
 void GameObserverHub::on_shot_added(int shot_id, int time, const ShotDetails& shot){
 	for(auto observer: observers) observer->on_shot_added(shot_id, time, shot);
 }
-void GameObserverHub::on_missile_added(int missile_id, int time, const MissileDetails& missile){
-	for(auto observer: observers) observer->on_missile_added(missile_id, time, missile);
+void GameObserverHub::on_missile_added(int missile_id, int time, const MissileDetails& missile, MissileType type){
+	for(auto observer: observers) observer->on_missile_added(missile_id, time, missile, type);
 }
 void GameObserverHub::on_death_ray_added(int death_ray_id, int time, const DeathRayPath& death_ray){
 	for(auto observer: observers) observer->on_death_ray_added(death_ray_id, time, death_ray);

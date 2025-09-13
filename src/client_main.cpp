@@ -18,16 +18,16 @@ SDL_Window*  screen;
 SDL_Renderer* renderer;
 
 enum class StatusCode: int{
-    SUCCESS = 0,
-    INIT_SDL = 1,
-    INIT_IMG = 2,
-    INIT_TTF = 3,
-    INIT_MIX = 4,
-    LOAD_FONTS = 0x11,
-    LOAD_IMAGES = 0x12,
-    LOAD_SOUNDS = 0x13,
-    OPEN_WINDOW = 0x21,
-    OPEN_RENDERER = 0x22
+    SUCCESS = 0x40,
+    INIT_SDL = 0x41,
+    INIT_IMG = 0x42,
+    INIT_TTF = 0x43,
+    INIT_MIX = 0x44,
+    LOAD_FONTS = 0x51,
+    LOAD_IMAGES = 0x52,
+    LOAD_SOUNDS = 0x53,
+    OPEN_WINDOW = 0x61,
+    OPEN_RENDERER = 0x62
 };
 
 void close_rend(){

@@ -71,7 +71,7 @@ DEPS_game/logic/geometry = game/logic/geometry $(DEPS_utils/numbers)
 DEPS_game/logic/maze = game/logic/maze $(DEPS_game/data/game_objects)
 DEPS_game/logic/logic = game/logic/logic $(DEPS_game/logic/maze) $(DEPS_game/data/game_objects)
 DEPS_game/logic/game = game/logic/game $(DEPS_game/logic/maze) $(DEPS_utils/numbers) $(DEPS_game/data/game_objects) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/player_interface) $(DEPS_game/interface/game_observer_hub) $(DEPS_game/interface/game_event_listener_hub)
-DEPS_game/logic/game_extrapolator = game/logic/game_extrapolator $(DEPS_game/interface/game_observer) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/game_event_listener_hub) $(DEPS_game/interface/player_interface)
+DEPS_game/logic/game_extrapolator = game/logic/game_extrapolator $(DEPS_game/interface/game_observer) $(DEPS_game/interface/game_view) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/game_event_listener_hub) $(DEPS_game/interface/player_interface) $(DEPS_game/logic/maze)
 
 HEADS_game/logic/geometry = $(DEPS_game/logic/geometry) $(DEPS_utils/utils) $(DEPS_utils/serialization)
 HEADS_game/logic/maze = $(DEPS_game/logic/maze) $(DEPS_utils/utils)

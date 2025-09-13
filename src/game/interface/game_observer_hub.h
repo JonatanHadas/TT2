@@ -26,7 +26,7 @@ public:
     void on_upgrade_taken(const Upgrade& upgrade);
 
     void on_shot_added(int shot_id, int time, const ShotDetails& shot);
-    void on_missile_added(int missile_id, int time, const MissileDetails& missile);
+    void on_missile_added(int missile_id, int time, const MissileDetails& missile, MissileType type);
     void on_death_ray_added(int death_ray_id, int time, const DeathRayPath& death_ray);
     void on_mine_added(int mine_id, const MineDetails& mine);
     

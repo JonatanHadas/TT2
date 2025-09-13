@@ -41,6 +41,14 @@ extern const Number MISSILE_TURN_SIN;
 
 extern const Number MISSILE_SPEED;
 
+extern const int MISSILE_TTL;
+extern const int HOMING_TIME;
+
+extern const int MIN_HOMING_TIME;
+extern const int MAX_HOMING_TIME;
+extern const int HOMING_TIME_STEP;
+extern const int BROADCAST_INTERVAL;
+
 extern const Number MINE_SIZE;
 extern const Number MINE_DISTANCE;
 extern const int MINE_START_TIME;

@@ -47,6 +47,14 @@ const Number MISSILE_TURN_SIN = sin(M_PI / 36);
 
 const Number MISSILE_SPEED = Number(7)/200;
 
+const int MISSILE_TTL = 1200;
+const int HOMING_TIME = 60;
+
+const int MIN_HOMING_TIME = 20;
+const int MAX_HOMING_TIME = 60;
+const int HOMING_TIME_STEP = 3;
+const int BROADCAST_INTERVAL = 120;
+
 const Number MINE_SIZE = Number(3)/20;
 const Number MINE_DISTANCE = Number(1)/2;
 const int MINE_START_TIME = 10;

@@ -302,6 +302,7 @@ class MissileController{
 public:
 	virtual int get_turn_direction() const = 0;
 	virtual int get_target() const = 0;
+    virtual MissileType get_type() const = 0;
 	virtual bool step(const MissileDetails& missile, const vector<const TankState*>& tanks) = 0;
 };
 
@@ -314,6 +315,7 @@ public:
 
 	int get_turn_direction() const;
 	int get_target() const;
+    MissileType get_type() const;
 	bool step(const MissileDetails& missile, const vector<const TankState*>& tanks);
 	
 	void steer(int direction);
@@ -328,6 +330,7 @@ public:
 
 	int get_turn_direction() const;
 	int get_target() const;
+    MissileType get_type() const;
 	bool step(const MissileDetails& missile, const vector<const TankState*>& tanks);
 };
 
@@ -347,6 +350,7 @@ public:
 	
 	const MissileDetails& get_state() const;
 	const int get_target() const;
+    MissileType get_type() const;
 };
 
 class Mine{

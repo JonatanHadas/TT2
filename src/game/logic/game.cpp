@@ -47,7 +47,7 @@ void Game::init_observer(GameObserver* observer){
     }
     
     for(const auto& [id, missile]: round->get_missiles()){
-        observer->on_missile_added(id, get_time(), missile->get_state());
+        observer->on_missile_added(id, get_time(), missile->get_state(), missile->get_type());
     }
     
     for(const auto& [id, mine]: round->get_mines()){
@@ -331,7 +331,7 @@ const map<int, unique_ptr<Shot>>& Round::get_shots() const{
 
 int Round::add_missile(unique_ptr<Missile>&& missile){
 	int missile_id = next_id++;
-    game.on_missile_added(missile_id, time, missile->get_state());
+    game.on_missile_added(missile_id, time, missile->get_state(), missile->get_type());
 	missiles.insert({missile_id, move(missile)});
 	return missile_id;
 }
@@ -1077,19 +1077,20 @@ bool Shrapnel::step(
 	return false;
 }
 
-const int BROADCAST_TIME = 120;
-
 const ShrapnelState& Shrapnel::get_state() const{
 	return state;
 }
 
-RemoteMissileController::RemoteMissileController() : turn_state(0), timer(BROADCAST_TIME), alive(false) {}
+RemoteMissileController::RemoteMissileController() : turn_state(0), timer(BROADCAST_INTERVAL), alive(false) {}
 
 int RemoteMissileController::get_turn_direction() const {
 	return turn_state;
 }
 int RemoteMissileController::get_target() const {
 	return -1;
+}
+MissileType RemoteMissileController::get_type() const{
+    return MissileType::RC;
 }
 bool RemoteMissileController::step(const MissileDetails& missile, const vector<const TankState*>& tanks) {
 	turn_state = 0;
@@ -1098,7 +1099,7 @@ bool RemoteMissileController::step(const MissileDetails& missile, const vector<c
 
     timer--;
     if(timer == 0){
-        timer = BROADCAST_TIME;
+        timer = BROADCAST_INTERVAL;
         return is_alive;
     }
     return false;
@@ -1108,8 +1109,6 @@ void RemoteMissileController::steer(int direction){
 	turn_state = direction;
     alive = true;
 }
-
-const int HOMING_TIME = 60;
 
 HomingMissileController::HomingMissileController(const MazeMap& maze_map) :
 	maze_map(maze_map),
@@ -1122,10 +1121,9 @@ int HomingMissileController::get_turn_direction() const{
 int HomingMissileController::get_target() const{
 	return target;
 }
-
-const int MIN_HOMING_TIME = 20;
-const int MAX_HOMING_TIME = 60;
-const int HOMING_TIME_STEP = 3;
+MissileType HomingMissileController::get_type() const{
+    return MissileType::HOMING;
+}
 
 bool HomingMissileController::step(const MissileDetails& missile, const vector<const TankState*>& tanks) {
     timer--;
@@ -1150,7 +1148,6 @@ bool HomingMissileController::step(const MissileDetails& missile, const vector<c
     return false;
 }
 
-const int MISSILE_TTL = 1200;
 
 Missile::Missile(MissileDetails&& details, unique_ptr<MissileController>&& controller) :
 	state(move(details)),
@@ -1195,6 +1192,11 @@ const MissileDetails& Missile::get_state() const{
 const int Missile::get_target() const{
 	return controller->get_target();
 }
+
+MissileType Missile::get_type() const{
+    return controller->get_type();
+}
+
 
 Mine::Mine(MineDetails&& details) :
 	details(move(details)),

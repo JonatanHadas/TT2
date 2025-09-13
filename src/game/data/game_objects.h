@@ -181,6 +181,22 @@ public:
 
 	void serialize(ostream& output) const;
 	static MissileDetails deserialize(istream& input);
+
+    bool operator==(const MissileDetails& other) const;
+    bool operator!=(const MissileDetails& other) const;
+};
+
+
+enum class MissileType : unsigned char{
+    RC = 0,
+    HOMING = 1,
+};
+
+template<>
+class Serializer<MissileType> {
+public:
+	static void serialize(ostream& output, MissileType value);
+	static MissileType deserialize(istream& input);
 };
 
 class MineDetails{

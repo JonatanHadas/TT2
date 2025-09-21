@@ -2,6 +2,7 @@
 #define _GAME_SETTINGS_OBSERVER_HUB_H
 
 #include "game_settings_observer.h"
+#include "game_settings_view.h"
 
 #include <set>
 
@@ -9,9 +10,10 @@ using namespace std;
 
 class GameSettingsObserverHub : public GameSettingsObserver{
 	set<GameSettingsObserver*> observers;
-protected:
-	virtual void init_observer(GameSettingsObserver* observer) = 0;
+    GameSettingsView* view;
 public:
+    explicit GameSettingsObserverHub(GameSettingsView* view);
+
 	void add_observer(GameSettingsObserver* observer);
 	void remove_observer(GameSettingsObserver* observer);
 	void clear_observers();

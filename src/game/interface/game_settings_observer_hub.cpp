@@ -1,8 +1,21 @@
 #include "game_settings_observer_hub.h"
 
+GameSettingsObserverHub::GameSettingsObserverHub(GameSettingsView* view) : view(view) {}
+
 void GameSettingsObserverHub::add_observer(GameSettingsObserver* observer){
-	init_observer(observer);
-	
+    if(view != nullptr){
+        observer->init(view->get_settings());
+
+        const auto& players = view->get_my_players();
+        for(int i = 0; i < players.size(); i++){
+            observer->on_player_indexed(i, players[i]);
+        }
+        for(auto player: view->get_ready()) observer->on_player_ready(player, true);
+        for(auto player: view->get_host_players()) observer->set_host_player(player);
+        
+        if(view->am_i_host()) observer->set_host();
+        if(view->is_counting_down()) observer->on_countdown_started();
+    }
 	observers.insert(observer);
 }
 

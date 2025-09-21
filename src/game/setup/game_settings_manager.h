@@ -10,7 +10,7 @@
 
 using namespace std;
 
-class GameSettingsManager : public GameSettingsObserverHub{
+class GameSettingsManager : private GameSettingsObserverHub{
 public:
 	class Peer : public GameSettingsView, public GameSettingsManipulator, public GameSettingsObserverHub{
 		friend GameSettingsManager;
@@ -21,8 +21,6 @@ public:
 
 		bool ready;	
 		bool starting;
-	protected:
-		void init_observer(GameSettingsObserver* observer);
 	public:
 		Peer(GameSettingsManager& manager);
 
@@ -106,8 +104,6 @@ private:
 	void start_countdown();
 
 	bool check_ready();
-protected:
-    void init_observer(GameSettingsObserver* observer);
 public:
 	GameSettingsManager(const GameSettings& settings);
 

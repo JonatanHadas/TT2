@@ -3,6 +3,7 @@
 #include "../../utils/utils.h"
 
 GameSettingsManager::Peer::Peer(GameSettingsManager& manager) :
+    GameSettingsObserverHub(this),
 	manager(manager),
 	ready(false), starting(false) {
         
@@ -186,33 +187,11 @@ bool GameSettingsManager::Peer::is_counting_down() const{
 	return manager.counting_down;
 }
 
-void GameSettingsManager::Peer::init_observer(GameSettingsObserver* observer){
-	observer->init(manager.settings);
-	
-	for(int i = 0; i < players.size(); i++){
-		observer->on_player_indexed(i, players[i]);
-	}
-	
-	for(auto& peer: manager.peers){
-		for(auto player: peer->players){
-			observer->on_player_ready(player, peer->ready);
-		}
-	}
-	for(auto player: manager.host->players){
-		observer->set_host_player(player);
-	}
-	
-	if(manager.host == this) observer->set_host();
-	if(manager.counting_down) observer->on_countdown_started();
-}
-
-
 GameSettingsManager::GameSettingsManager(const GameSettings& settings) :
+    GameSettingsObserverHub(nullptr),
 	settings(settings),
 	counting_down(false),
 	host(nullptr) {}
-    
-void GameSettingsManager::init_observer(GameSettingsObserver* observer) {}
 
 GameSettingsManager::Peer* GameSettingsManager::create_peer(){
 	auto peer = make_unique<GameSettingsManager::Peer>(*this);

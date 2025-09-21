@@ -1,6 +1,8 @@
 #ifndef _GAME_STARTUP_MENU_H
 #define _GAME_STARTUP_MENU_H
 
+#include "../../network/utils/client.h"
+
 #include "../utils/subview.h"
 #include "../utils/button.h"
 #include "../utils/textbox.h"
@@ -9,6 +11,7 @@
 #include "../utils/texts.h"
 
 #include "../../game/interface/game_creator.h"
+
 
 #include <memory>
 #include <functional>
@@ -79,10 +82,61 @@ public:
 	);
 };
 
+class ConnectionState{
+    const Font& font;
+    
+	int text_x, text_y;
+	
+	int error_x, exiting_error_x, connecting_x;
+	
+	int counter;
+	
+	unique_ptr<Client> client;
+	
+	bool has_error;
+	optional<string> error;
+	unique_ptr<Msg> error_msg, exiting_error;
+
+	vector<Msg> connecting_msgs;
+public:
+	ConnectionState(const Font& font, int text_x, int text_y);
+
+	void connect(const string& hostname);
+	
+	bool is_active();
+	bool is_connected();
+	
+	void draw(SDL_Renderer* renderer);
+	void step();
+	
+	void set_error(const string& message);
+	void clear_error();
+	
+	unique_ptr<Client>&& get_client();
+};
+
+class HostTextBox : public TextBox {
+	ConnectionState& connection;
+protected:
+	void draw_back(SDL_Renderer* renderer, bool typing);
+	void on_set(const string& text);
+	string get_default_text();
+	void on_active();
+public:
+	HostTextBox(
+		const SDL_Rect& rect, int margin,
+		TextCompleter& completer,
+		ConnectionState& connection
+	);
+};
+
 class GameStartupMenu : public SubView {
     const Font font;
 	unique_ptr<LocalGameButton> local_game;
 		
+	unique_ptr<HostTextBox> host_box;
+	ConnectionState connection;
+
 	unique_ptr<LeaveGameButton> leave_game;
 	unique_ptr<StartButton> start;
 	
@@ -98,7 +152,7 @@ protected:
 	void draw_content(SDL_Renderer* renderer);
 	bool on_event(const SDL_Event& event);
 public:
-	GameStartupMenu(const SDL_Rect& rect, function<bool()> allow_ready);
+	GameStartupMenu(const SDL_Rect& rect, function<bool()> allow_ready, TextCompleter& host_completer);
 	
 	shared_ptr<GameCreator> get_creator();
 	void set_creator(shared_ptr<GameCreator> creator);

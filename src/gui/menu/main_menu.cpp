@@ -8,6 +8,7 @@
 MainMenu::MainMenu(
     int screen_width, int screen_height,
 	TextCompleter& name_completer,
+    TextCompleter& host_completer,
 	KeySetManager& key_manager
 ) :
     screen_width(screen_width), screen_height(screen_height),
@@ -37,7 +38,7 @@ MainMenu::MainMenu(
 	rect.y = rect.x = 0;
 	rect.w = settings_rect.w;
 	rect.h = settings_rect.y;
-	startup = make_unique<GameStartupMenu>(rect, allow_ready);
+	startup = make_unique<GameStartupMenu>(rect, allow_ready, host_completer);
 	view_manager.add_view(startup.get());
 }
 MainMenu::~MainMenu(){

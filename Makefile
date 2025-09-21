@@ -7,12 +7,12 @@ DBG_FLAGS = -g
 
 ifeq ($(SYS), Linux)
 	CMP_FLAGS = -I"/usr/include/SDL2" -std=c++17 $(DBG_FLAGS)
-	LNK_FLAGS = -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer
+	LNK_FLAGS = -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lenet
 	EXEC_EXT =
 else
 ifeq ($(findstring MINGW32, $(SYS)), MINGW32)
-	CMP_FLAGS = -I"C:\MinGW\include\SDL2" -std=c++17 $(DBG_FLAGS)
-	LNK_FLAGS = -L"C:\MinGW\lib" -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lwinmm
+	CMP_FLAGS = -I"C:\MinGW\include\SDL2" -I"C:\MinGW\include\enet" -std=c++17 $(DBG_FLAGS)
+	LNK_FLAGS = -L"C:\MinGW\lib" -lmingw32 -lSDL2main -lSDL2 -lSDL2_image -lSDL2_ttf -lSDL2_mixer -lenet64 -lws2_32 -lwinmm
 	EXEC_EXT = .exe
 else
 	$(info Unsupported system $(SYS))
@@ -57,13 +57,15 @@ DEPS_game/interface/game_advancer = game/interface/game_advancer
 DEPS_game/interface/player_interface = game/interface/player_interface $(DEPS_game/data/game_objects)
 DEPS_game/interface/game_settings_view = game/interface/game_settings_view $(DEPS_game/data/game_settings)
 DEPS_game/interface/game_settings_observer = game/interface/game_settings_observer $(DEPS_game/data/game_settings)
-DEPS_game/interface/game_settings_observer_hub = game/interface/game_settings_observer_hub $(DEPS_game/interface/game_settings_observer)
+DEPS_game/interface/game_settings_observer_hub = game/interface/game_settings_observer_hub $(DEPS_game/interface/game_settings_observer) $(DEPS_game/interface/game_settings_view)
 DEPS_game/interface/game_settings_manipulator = game/interface/game_settings_manipulator $(DEPS_game/data/game_objects)
 DEPS_game/interface/game_creator = game/interface/game_creator $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_game/interface/game_settings_observer_hub) $(DEPS_game/interface/game_view) $(DEPS_game/interface/player_interface) $(DEPS_game/interface/game_advancer) $(DEPS_game/interface/game_event_listener_hub)
+DEPS_game/interface/observed_game_settings = game/interface/observed_game_settings $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game/interface/game_settings_observer)
 
 HEADS_game/interface/game_observer_hub = $(DEPS_game/interface/game_observer_hub)
 HEADS_game/interface/game_event_listener_hub = $(DEPS_game/interface/game_event_listener_hub)
 HEADS_game/interface/game_settings_observer_hub = $(DEPS_game/interface/game_settings_observer_hub)
+HEADS_game/interface/observed_game_settings = $(DEPS_game/interface/observed_game_settings) $(DEPS_game/data/default_settings) $(DEPS_utils/utils)
 
 # Logic
 
@@ -83,9 +85,43 @@ HEADS_game/logic/game_extrapolator = $(DEPS_game/logic/game_extrapolator) $(DEPS
 
 DEPS_game/setup/game_settings_manager = game/setup/game_settings_manager $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator) $(DEPS_game/interface/game_settings_observer) $(DEPS_game/interface/game_settings_observer_hub)
 DEPS_game/setup/local_game_creator = game/setup/local_game_creator $(DEPS_game/setup/game_settings_manager) $(DEPS_game/interface/game_creator) $(DEPS_game/logic/game)
+DEPS_game/setup/remote_game_creator = game/setup/remote_game_creator $(DEPS_game/interface/game_creator) $(DEPS_game/interface/observed_game_settings) $(DEPS_game/interface/game_settings_observer_hub) $(DEPS_network/client/game_client)
 
 HEADS_game/setup/game_settings_manager = $(DEPS_game/setup/game_settings_manager) $(DEPS_utils/utils)
 HEADS_game/setup/local_game_creator = $(DEPS_game/setup/local_game_creator) $(DEPS_game/data/default_settings)
+HEADS_game/setup/remote_game_creator = $(DEPS_game/setup/remote_game_creator)
+
+## Network
+
+DEPS_network/protocol = network/protocol
+
+# Utils
+
+DEPS_network/utils/network = network/utils/network
+DEPS_network/utils/client = network/utils/client network/utils/network
+DEPS_network/utils/server = network/utils/server network/utils/network
+DEPS_network/utils/packet_router = network/utils/packet_router
+
+HEADS_network/utils/network = $(DEPS_network/utils/network)
+HEADS_network/utils/client = $(DEPS_network/utils/client)
+HEADS_network/utils/server = $(DEPS_network/utils/server)
+HEADS_network/utils/packet_router = $(DEPS_network/utils/packet_router) $(DEPS_utils/serialization)
+
+# Server
+
+DEPS_network/server/settings_server = network/server/settings_server $(DEPS_network/utils/network) $(DEPS_network/utils/packet_router) $(DEPS_game/setup/setup/game_settings_manager)
+DEPS_network/server/game_server = network/server/game_server $(DEPS_network/utils/server) $(DEPS_network/utils/packet_router) $(DEPS_game/setup/game_settings_manager)
+
+HEADS_network/server/settings_server = $(DEPS_network/server/settings_server) $(DEPS_network/protocol) $(DEPS_utils/serialization)
+HEADS_network/server/game_server = $(DEPS_network/server/game_server) $(DEPS_network/server/settings_server) $(DEPS_network/protocol) $(DEPS_game/data/default_settings)
+
+# Clinet
+
+DEPS_network/client/settings_client = network/client/settings_client $(DEPS_network/utils/packet_router) $(DEPS_network/utils/client) $(DEPS_game/interface/game_settings_observer) $(DEPS_game/interface/game_settings_manipulator)
+DEPS_network/client/game_client = network/client/game_client $(DEPS_network/client/settings_client) $(DEPS_network/utils/client) $(DEPS_network/utils/packet_router)
+
+HEADS_network/client/settings_client = $(DEPS_network/client/settings_client) $(DEPS_network/protocol) $(DEPS_utils/serialization)
+HEADS_network/client/game_client = $(DEPS_network/client/game_client) $(DEPS_network/protocol)
 
 ## GUI
 
@@ -153,7 +189,7 @@ HEADS_gui/game/score_board = $(DEPS_gui/game/score_board) $(DEPS_gui/utils/color
 # Menu
 
 DEPS_gui/menu/menu_common = gui/menu/menu_common $(DEPS_gui/utils/texts)
-DEPS_gui/menu/game_startup_menu = gui/menu/game_startup_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/texts) $(DEPS_game/interface/game_creator)
+DEPS_gui/menu/game_startup_menu = gui/menu/game_startup_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/utils/subview_manager) $(DEPS_gui/utils/texts) $(DEPS_game/interface/game_creator) $(DEPS_network/utils/client)
 DEPS_gui/menu/game_settings_menu = gui/menu/game_settings_menu $(DEPS_gui/utils/subview) $(DEPS_gui/utils/tab_view) $(DEPS_gui/utils/button) $(DEPS_gui/utils/textbox) $(DEPS_gui/utils/options_menu) $(DEPS_gui/utils/number_button) $(DEPS_gui/utils/texts) $(DEPS_game/interface/game_creator)
 DEPS_gui/menu/key_choice_button = gui/menu/key_choice_button $(DEPS_gui/utils/subview) $(DEPS_gui/utils/texts)
 DEPS_gui/menu/player_settings = gui/menu/player_settings $(DEPS_game/interface/game_settings_view) $(DEPS_game/interface/game_settings_manipulator)
@@ -171,10 +207,11 @@ HEADS_gui/menu/main_menu = $(DEPS_gui/menu/main_menu) $(DEPS_gui/utils/colors)
 ## Executables
 
 HEADS_client_main = $(DEPS_gui/gui) $(DEPS_gui/utils/sounds) $(DEPS_gui/utils/images) $(DEPS_gui/utils/texts) $(DEPS_gui/menu/main_menu) $(DEPS_gui/controls/keyset) $(DEPS_utils/text_completer)
+HEADS_server_main = $(DEPS_network/network) $(DEPS_network/server/game_server)
 
-CLIENT_OBJECTS := client_main game/logic/game_extrapolator gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/interface/game_observer_hub game/interface/game_event_listener_hub gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/game/shard_effect gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer gui/utils/effects_manager gui/utils/fadeout
-SERVER_OBJECTS :=
-COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze game/setup/game_settings_manager utils/numbers game/data/default_settings game/data/game_settings game/logic/logic utils/serialization game/interface/game_settings_observer_hub
+CLIENT_OBJECTS := client_main game/logic/game_extrapolator gui/gui gui/menu/main_menu gui/menu/players_menu gui/menu/player_settings gui/menu/game_settings_menu gui/menu/game_startup_menu gui/menu/menu_common gui/menu/key_choice_button gui/game/game_gui gui/game/game_drawer gui/game/score_board gui/utils/utils gui/utils/clock gui/utils/colors gui/utils/texts gui/controls/keyset game/setup/local_game_creator game/setup/remote_game_creator gui/utils/sounds gui/utils/images gui/game/tank_images gui/game/upgrade_images gui/game/shard_effect gui/utils/subview gui/utils/subview_manager gui/utils/button gui/utils/textbox gui/utils/number_button gui/utils/options_menu gui/utils/tab_view utils/utf8 utils/text_completer gui/utils/effects_manager gui/utils/fadeout network/utils/client network/client/game_client network/client/settings_client game/interface/observed_game_settings
+SERVER_OBJECTS := server_main network/server/game_server network/server/settings_server network/utils/server
+COMMON_OBJECTS := game/data/game_objects utils/utils game/logic/game game/logic/geometry game/logic/maze game/setup/game_settings_manager utils/numbers game/data/default_settings game/data/game_settings game/logic/logic utils/serialization game/interface/game_settings_observer_hub game/interface/game_observer_hub game/interface/game_event_listener_hub network/utils/network network/utils/packet_router
 
 CLIENT_EXEC := tank_trouble
 SERVER_EXEC := server

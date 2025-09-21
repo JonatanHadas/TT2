@@ -3,14 +3,12 @@
 
 #include "SDL.h"
 
-#include "../gui.h"
-
-#include "../utils/subview_manager.h"
-
-#include "players_menu.h"
 #include "game_startup_menu.h"
+#include "players_menu.h"
 #include "game_settings_menu.h"
 
+#include "../gui.h"
+#include "../utils/subview_manager.h"
 #include "../game/game_gui.h"
 
 class MainMenu : public Gui, public GameSettingsObserver{
@@ -39,6 +37,7 @@ public:
     MainMenu(
         int screen_width, int screen_height,
         TextCompleter& name_completer,
+        TextCompleter& host_completer,
         KeySetManager& key_manager
     );
     ~MainMenu();

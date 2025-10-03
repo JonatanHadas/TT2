@@ -413,23 +413,25 @@ bool ReadyButton::is_ready() const {
 }
 
 void ReadyButton::draw(SDL_Renderer* renderer, bool is_pressed){
+    SDL_Color color = is_pressed ? active_text_color : text_color;
 	if(ready.get() == nullptr || pressed != is_pressed) ready = make_unique<Msg>(
 		"Ready",
-		is_pressed ? active_color : text_color,
+		color,
 		font,
 		renderer
 	);
 
 	if(not_ready.get() == nullptr || pressed != is_pressed) not_ready = make_unique<Msg>(
 		"Not Ready",
-		is_pressed ? active_color : text_color,
+		color,
 		font,
 		renderer
 	);
 	
 	pressed = is_pressed;
 	
-	fill_back(renderer, clear_color);
+    color.a = 0;
+	fill_back(renderer, color);
 	(is_ready() ? ready : not_ready)->render_centered(get_rect().w, get_rect().h / 2, Alignment::RIGHT);
 }
 
@@ -500,9 +502,9 @@ PlayerView::PlayerView(
 	dec = make_unique<TeamChangeButton>(button_rect, -1, *this);
 	view_manager.add_view(dec.get());
 	
-	button_rect.h = rect.h;
+	button_rect.h = rect.h * PLAYER_TEXT_H;
 	button_rect.w = rect.w * PLAYER_READY_W;
-	button_rect.y = 0;
+	button_rect.y = (rect.h - button_rect.h) / 2;
 	button_rect.x = (rect.w * PLAYER_STATUS_X) - button_rect.w;
 	ready_button = make_unique<ReadyButton>(
 		button_rect,

@@ -98,52 +98,62 @@ vector<TankCompleteState> GameExtrapolator::get_states() const{
 }
 vector<ShotPath> GameExtrapolator::get_shots() const{
 	vector<ShotPath> shots;
-	for(const auto& [id, shot]: round->get_shots()){
-		shots.push_back({
-			.id=id,
-			.state=shot->get_state(),
-			.path=shot->get_path()
-		});
-	}
+    if(round != nullptr){
+        for(const auto& [id, shot]: round->get_shots()){
+            shots.push_back({
+                .id=id,
+                .state=shot->get_state(),
+                .path=shot->get_path()
+            });
+        }
+    }
 
 	return shots;
 }
 vector<MissileState> GameExtrapolator::get_missiles() const{
 	vector<MissileState> missiles;
-	for(const auto& [id, missile]: round->get_missiles()){
-		missiles.push_back({
-			.state=missile->get_state(),
-			.target=missile->get_target()
-		});
-	}
+    if(round != nullptr){
+        for(const auto& [id, missile]: round->get_missiles()){
+            missiles.push_back({
+                .state=missile->get_state(),
+                .target=missile->get_target()
+            });
+        }
+    }
 
 	return missiles;
 }
 vector<const ShrapnelState*> GameExtrapolator::get_shrapnels() const{
 	vector<const ShrapnelState*> shrapnels;
-	for(const auto& shrapnel: round->get_shrapnels()){
-		shrapnels.push_back(&shrapnel->get_state());
-	}
+    if(round != nullptr){
+        for(const auto& shrapnel: round->get_shrapnels()){
+            shrapnels.push_back(&shrapnel->get_state());
+        }
+    }
 	return shrapnels;
 }
 vector<MineCompleteState> GameExtrapolator::get_mines() const{
 	vector<MineCompleteState> mines;
-	for(const auto& entry: round->get_mines()){
-		mines.push_back({
-			.details=entry.second->get_details(),
-			.state=entry.second->get_state()
-		});
-	}
+    if(round != nullptr){
+        for(const auto& entry: round->get_mines()){
+            mines.push_back({
+                .details=entry.second->get_details(),
+                .state=entry.second->get_state()
+            });
+        }
+    }
 	return mines;
 }
 vector<DeathRayState> GameExtrapolator::get_death_rays() const{
 	vector<DeathRayState> death_rays;
-	for(const auto& [id, death_ray]: round->get_death_rays()){
-		death_rays.push_back({
-			.path = death_ray->path,
-			.timer = get_time() - death_ray->start_time,
-		});
-	}
+    if(round != nullptr){
+        for(const auto& [id, death_ray]: round->get_death_rays()){
+            death_rays.push_back({
+                .path = death_ray->path,
+                .timer = get_time() - death_ray->start_time,
+            });
+        }
+    }
 	return death_rays;
 }
 
@@ -250,6 +260,13 @@ void GameExtrapolator::on_death_ray_removed(int death_ray_id){
 }
 void GameExtrapolator::on_mine_removed(int mine_id){
     round->remove_mine(mine_id);
+}
+
+void GameExtrapolator::on_score_changed(const vector<int>& scores){
+    this->scores = scores;
+}
+void GameExtrapolator::on_game_over(){
+    ended = true;
 }
 
 TankCompleteState TankSnapshot::for_view() const{

@@ -39,7 +39,7 @@ T deserialize_int(istream& input){
 	
 	T result = 0;
 	for(unsigned int i = 0; i < size; i++){
-		result |= data[i] << (i << 3);
+		result |= ((unsigned char)data[i]) << (i << 3);
 	}
 	return result;
 }

@@ -3,16 +3,18 @@
 
 #include <sstream>
 
-static inline map<unsigned char, unique_ptr<PacketHandler>> create_handlers(GameSettingsObserver& observer){
+static inline map<unsigned char, unique_ptr<PacketHandler>> create_handlers(GameSettingsObserver& settings, GameLogicClient& game){
     map<unsigned char, unique_ptr<PacketHandler>> handlers;
-    handlers.insert({(unsigned char)MessageType::SETTINGS, SettingsClient::create_handler(observer)});
-    return handlers;
+    handlers.insert({(unsigned char)MessageType::SETTINGS, SettingsClient::create_handler(settings)});
+    handlers.insert({(unsigned char)MessageType::GAME, game.create_handler()});
+    return move(handlers);
 }
 
 GameClient::GameClient(Client&& client, GameSettingsObserver& settings_observer) :
     client(move(client)),
-    settings(client),
-    router(create_handlers(settings_observer)) {}
+    settings(this->client),
+    game(this->client),
+    router(create_handlers(settings_observer, game)) {}
     
 GameClient::~GameClient(){
     client.close();
@@ -36,6 +38,9 @@ bool GameClient::handle_messages(){
 
 GameSettingsManipulator& GameClient::get_settings_manipulator(){
     return settings;
+}
+GameLogicClient& GameClient::get_game_client(){
+    return game;
 }
 
 unique_ptr<Client> connect_client(const string& hostname){

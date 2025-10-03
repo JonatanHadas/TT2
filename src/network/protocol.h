@@ -74,4 +74,34 @@ enum class SettingsAction : unsigned char{
 	START_GAME = 0x62
 };
 
+enum class GameEvent : unsigned char{
+    ON_NEW_ROUND = 0x0,
+
+    UPDATE_TANK = 0x10,
+    UPDATE_MISSILE = 0x11,
+    
+    ON_UPGRADE_ADDED = 0x20,
+    ON_UPGRADE_TAKEN = 0x21,
+    
+    ON_SHOT_ADDED = 0x30,
+    ON_MISSILE_ADDED = 0x31,
+    ON_DEATH_RAY_ADDED = 0x32,
+    ON_MINE_ADDED = 0x33,
+    
+    ON_EXPLOSION = 0x40,
+    
+	ON_SHOT_REMOVED = 0x50,
+	ON_MISSILE_REMOVED = 0x51,
+	ON_DEATH_RAY_REMOVED = 0x52,
+    ON_MINE_REMOVED = 0x53,
+    
+    ON_SCORE_CHANGED = 0x60,
+    ON_GAME_OVER = 0x61
+};
+
+enum class PlayerAction : unsigned char{
+    STEP = 0x0,
+    SET_ACTIVE = 0x1,
+};
+
 #endif

@@ -40,12 +40,14 @@ class Game : public GameView, public GameAdvancer, public GameObserverHub, publi
 
 	void new_round();
 
+    bool is_game_active() const;
 	bool can_step() const;
 	void step();
 	bool check_end();
     
     void update();
     void update_tanks();
+    
 protected:
     void init_observer(GameObserver* observer);
 public:

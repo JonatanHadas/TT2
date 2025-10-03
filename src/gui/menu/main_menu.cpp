@@ -100,6 +100,8 @@ void MainMenu::sync_display(){
 bool MainMenu::step(){
 	sync_display();
     
+    if(game_creator != nullptr) game_creator->update();
+
     if(game_gui != nullptr){
         if(game == nullptr) return false;
         
@@ -111,9 +113,7 @@ bool MainMenu::step(){
         
         return false;
     }
-    
-    if(game_creator != nullptr) game_creator->update();
-    
+
     if(score_board != nullptr){
         if(score_board->step()) score_board = nullptr;
         

@@ -13,6 +13,7 @@ extern SDL_Color wall_color;
 
 extern SDL_Color text_color;
 extern SDL_Color text_completion_color;
+extern SDL_Color active_text_color;
 
 extern SDL_Color error_color;
 extern SDL_Color active_color;

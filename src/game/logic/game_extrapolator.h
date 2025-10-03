@@ -93,7 +93,10 @@ public:
 	void on_missile_removed(int missile_id);
 	void on_death_ray_removed(int death_ray_id);
     void on_mine_removed(int mine_id);
-    
+
+    void on_score_changed(const vector<int>& scores);
+    void on_game_over();
+
     void save_old_tank_state(int time, int index, const TankState& state);
 };
 

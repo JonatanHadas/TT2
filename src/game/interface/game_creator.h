@@ -17,6 +17,7 @@ using namespace std;
 
 class CreatedGame{
 public:
+    virtual ~CreatedGame() = default;
 	virtual GameView* get_view() = 0;
 	virtual const vector<PlayerInterface*>& get_interfaces() const = 0;
 	virtual GameAdvancer* get_advancer() = 0;

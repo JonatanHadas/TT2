@@ -165,7 +165,15 @@ public:
     }
 };
 
-static inline map<unsigned char, unique_ptr<PacketHandler>> create_handlers(GameSettingsManager::Peer* settings){
+SettingsServerPeer::SettingsServerPeer(Peer& peer, GameSettingsManager& manager) :
+    peer(peer),
+    manager(manager),
+    settings(manager.create_peer()) {
+    
+    settings->add_observer(this);
+}
+
+unique_ptr<PacketHandler> SettingsServerPeer::create_handler(){
     map<unsigned char, unique_ptr<PacketHandler>> handlers;
     handlers.insert({(unsigned char)SettingsAction::ADD_PLAYER, make_unique<AddPlayer>(settings)});
     handlers.insert({(unsigned char)SettingsAction::REMOVE_PLAYER, make_unique<RemovePlayer>(settings)});
@@ -184,25 +192,12 @@ static inline map<unsigned char, unique_ptr<PacketHandler>> create_handlers(Game
     handlers.insert({(unsigned char)SettingsAction::SET_READY, make_unique<SetReady>(settings)});
     handlers.insert({(unsigned char)SettingsAction::START_COUNTDOWN, make_unique<StartCountDown>(settings)});
     handlers.insert({(unsigned char)SettingsAction::START_GAME, make_unique<StartGame>(settings)});
-    return handlers;
-}
-
-SettingsServerPeer::SettingsServerPeer(Peer& peer, GameSettingsManager& manager) :
-    peer(peer),
-    manager(manager),
-    settings(manager.create_peer()),
-    router(create_handlers(settings)) {
-    
-    settings->add_observer(this);
+    return make_unique<PacketRouter>(move(handlers));
 }
     
 SettingsServerPeer::~SettingsServerPeer(){
     settings->remove_observer(this);
     manager.remove_peer(settings);
-}
-
-void SettingsServerPeer::handle_message(istream& input){
-    router.handle_message(input);
 }
 
 void SettingsServerPeer::send(const string& packet){
@@ -395,4 +390,8 @@ void SettingsServerPeer::on_game_started(){
     serialize_value(packet, (unsigned char)SettingsEvent::ON_GAME_STARTED);
 
     send(packet.str());
+}
+
+const vector<int>& SettingsServerPeer::get_players() const{
+    return settings->get_my_players();
 }

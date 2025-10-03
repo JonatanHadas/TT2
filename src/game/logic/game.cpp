@@ -109,8 +109,16 @@ bool Game::check_end(){
 	return false;
 }
 
+bool Game::is_game_active() const{
+	for(const auto& tank: tanks){
+        if(tank.get_state().active) return true;
+    }
+    return false;
+}
+
 bool Game::can_step() const{
 	if(ended) return false;
+
 	for(const auto& tank: tanks){
 		if(!tank.can_advance()) return false;
 	}
@@ -130,6 +138,7 @@ void Game::step(){
 					break;
 				}
 			}
+            on_score_changed(score);
 		}
 		new_round();
 	}
@@ -221,6 +230,10 @@ const vector<int>& Game::get_scores() const{
 }
 
 void Game::advance(){
+    if(!is_game_active()){
+        ended = true;
+        return;
+    }
 	while(can_step()) step();
     
     update();

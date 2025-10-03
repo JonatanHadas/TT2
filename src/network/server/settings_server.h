@@ -6,11 +6,10 @@
 #include "../../game/setup/game_settings_manager.h"
 
 
-class SettingsServerPeer : public PacketHandler, private GameSettingsObserver{
+class SettingsServerPeer : private GameSettingsObserver{
     Peer& peer;
     GameSettingsManager& manager;
     GameSettingsManager::Peer* settings;
-    PacketRouter router;
 
 	void init(const GameSettings& settings);
 
@@ -54,7 +53,8 @@ public:
     SettingsServerPeer& operator=(SettingsServerPeer&&) = delete;
     SettingsServerPeer& operator=(const SettingsServerPeer&) = delete;
     
-    void handle_message(istream& input);
+    unique_ptr<PacketHandler> create_handler();
+    const vector<int>& get_players() const;
 };
 
 #endif
